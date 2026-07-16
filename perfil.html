@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es">
+
+<head>
+
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>SafeDefense - Mi Perfil</title>
+  <!-- Fonts & Icons -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            primary: "#3B2418",       // Marrón oscuro
+            secondary: "#83501B",     // Marrón medio
+            gold: "#C5A059",          // Dorado
+            cream: "#F5EBE0",         // Crema
+            "cream-dark": "#E6D5C3",    // Crema Oscuro
+            "cream-light": "#FDFBF7",   // Crema Claro
+            dark: "#201B16",          // Texto oscuro
+            error: "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a",
+            "on-surface-variant": "#51443a"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            "2xl": "1rem",
+            "3xl": "1.5rem",
+            full: "9999px"
+          },
+          spacing: {
+            "sidebar-width": "280px"
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: radial-gradient(circle at 50% 50%, #3B2418 0%, #2A1E17 100%);
+      background-attachment: fixed;
+      font-family: 'Hanken Grotesk', sans-serif;
+      color: #201b16;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: -1;
+      background-image: url("https://www.transparenttextures.com/patterns/wood-pattern.png");
+    }
+
+    .glass-card {
+      background: rgba(255, 252, 250, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 1rem;
+      /* rounded-2xl */
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .sidebar-transition {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @media (min-width: 768px) {
+      .main-content-offset {
+        margin-left: 280px;
+      }
+    }
+
+    .timeline-line::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(131, 80, 27, 0.2);
+    }
+
+    input:focus,
+    select:focus {
+      box-shadow: 0 0 0 2px rgba(131, 80, 27, 0.2);
+    }
+
+    .error-message {
+      font-size: 11px;
+      color: #ba1a1a;
+      margin-top: 4px;
+      height: 0;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .has-error .error-message {
+      height: 16px;
+    }
+
+    .has-error input {
+      border-color: #ba1a1a !important;
+    }
+
+    /* Shimmer Animation CSS */
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0;
+      }
+
+      100% {
+        background-position: 200% 0;
+      }
+    }
+
+    .shimmer {
+      background: linear-gradient(90deg, #E9E9E9 25%, #F5F5F5 50%, #E9E9E9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite linear;
+    }
+
+
+    /* ===== SafeDefense responsive stability layer ===== */
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    img,
+    svg,
+    canvas {
+      max-width: 100%;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      max-width: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Critical anti-FOUC rule: the real interface cannot appear under the skeleton. */
+    #content-container.opacity-0 {
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    #content-container:not(.opacity-0) {
+      visibility: visible;
+    }
+
+    #skeleton-container {
+      position: relative;
+      z-index: 1;
+    }
+
+    body.nav-open {
+      overflow: hidden !important;
+    }
+
+    #sidebar {
+      will-change: transform;
+    }
+
+    .mobile-sidebar-close {
+      display: none;
+    }
+
+    #mobile-bottom-nav {
+      display: none;
+    }
+
+    @media (max-width: 767px) {
+      body {
+        background-attachment: scroll;
+      }
+
+      #content-container main {
+        padding-top: 5.5rem !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        padding-bottom: 7.25rem !important;
+      }
+
+      #content-container footer {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        padding-bottom: 6.75rem !important;
+        text-align: center;
+      }
+
+      #content-container header {
+        height: 4rem !important;
+        padding-left: .75rem !important;
+        padding-right: .75rem !important;
+      }
+
+      #content-container header h1 {
+        font-size: 1rem !important;
+        line-height: 1.25rem !important;
+        white-space: nowrap;
+      }
+
+      #content-container header>div:last-child {
+        gap: .4rem !important;
+      }
+
+      #content-container header button {
+        min-width: 2.5rem;
+        min-height: 2.5rem;
+      }
+
+      #sidebar {
+        width: min(86vw, 320px) !important;
+        max-width: 320px;
+        padding-top: 1.25rem !important;
+      }
+
+      .mobile-sidebar-close {
+        display: inline-flex !important;
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: .75rem;
+        color: #F5EBE0;
+        background: rgba(255, 255, 255, .08);
+        z-index: 2;
+      }
+
+      #sidebar-overlay {
+        cursor: pointer;
+      }
+
+      #mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 95;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: .1rem;
+        padding: .5rem .35rem calc(.45rem + env(safe-area-inset-bottom));
+        background: rgba(42, 30, 23, .97);
+        border-top: 1px solid rgba(197, 160, 89, .35);
+        box-shadow: 0 -8px 24px rgba(0, 0, 0, .22);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+      }
+
+      .mobile-bottom-link {
+        min-width: 0;
+        min-height: 3.3rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: .15rem;
+        padding: .35rem .1rem;
+        border-radius: .75rem;
+        color: rgba(245, 235, 224, .7);
+        font-size: .6rem;
+        font-weight: 700;
+        line-height: .8rem;
+        text-align: center;
+        text-decoration: none;
+      }
+
+      .mobile-bottom-link .material-symbols-outlined {
+        font-size: 1.25rem;
+      }
+
+      .mobile-bottom-link.is-active {
+        color: #2A1E17;
+        background: #C5A059;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
+      }
+
+      /* Real data tables become readable cards instead of forcing horizontal scrolling. */
+      .mobile-table-shell {
+        overflow: visible !important;
+      }
+
+      table.mobile-card-table,
+      table.mobile-card-table tbody,
+      table.mobile-card-table tr,
+      table.mobile-card-table td {
+        display: block;
+        width: 100%;
+      }
+
+      table.mobile-card-table thead {
+        display: none;
+      }
+
+      table.mobile-card-table tbody {
+        padding: .75rem;
+        background: transparent !important;
+      }
+
+      table.mobile-card-table tbody tr {
+        margin-bottom: .85rem;
+        overflow: hidden;
+        border: 1px solid rgba(59, 36, 24, .14);
+        border-radius: 1rem;
+        background: #fff;
+        box-shadow: 0 5px 14px rgba(42, 30, 23, .08);
+      }
+
+      table.mobile-card-table tbody tr:last-child {
+        margin-bottom: 0;
+      }
+
+      table.mobile-card-table tbody td {
+        display: grid;
+        grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+        align-items: center;
+        gap: .75rem;
+        padding: .75rem 1rem !important;
+        border-bottom: 1px solid rgba(59, 36, 24, .09);
+        text-align: left !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+      }
+
+      table.mobile-card-table tbody td::before {
+        content: attr(data-label);
+        color: #83501B;
+        font-size: .625rem;
+        font-weight: 800;
+        line-height: .85rem;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+      }
+
+      table.mobile-card-table tbody td:last-child {
+        border-bottom: 0;
+      }
+
+      table.mobile-card-table tbody td[colspan] {
+        display: block;
+        padding: 1.5rem 1rem !important;
+        text-align: center !important;
+      }
+
+      table.mobile-card-table tbody td[colspan]::before {
+        display: none;
+      }
+
+      table.mobile-card-table tbody td>.flex {
+        min-width: 0;
+      }
+
+      table.mobile-card-table tbody td:last-child>div {
+        justify-content: flex-start !important;
+        flex-wrap: wrap;
+      }
+
+      /* Controls, cards, calendars and dialogs. */
+      .glass-card {
+        max-width: 100%;
+      }
+
+      #calendarGrid {
+        gap: .3rem !important;
+      }
+
+      #calendarGrid>div {
+        min-width: 0;
+      }
+
+      #calendarGrid .h-16 {
+        height: 3.25rem !important;
+      }
+
+      [id*="modal" i].fixed.inset-0,
+      #modalOverlay.fixed.inset-0 {
+        padding: .75rem !important;
+      }
+
+      [id*="modal" i].fixed.inset-0>.glass-card,
+      #modalOverlay.fixed.inset-0>.glass-card {
+        max-height: calc(100dvh - 1.5rem);
+        overflow-y: auto;
+      }
+
+      [id*="modal" i] .grid.grid-cols-2,
+      #modalOverlay .grid.grid-cols-2 {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+
+      [id*="modal" i] .col-span-2,
+      #modalOverlay .col-span-2 {
+        grid-column: auto !important;
+      }
+
+      [id*="modal" i] .p-6,
+      #modalOverlay .p-6 {
+        padding: 1rem !important;
+      }
+
+      [id*="modal" i] .p-8,
+      #modalOverlay .p-8 {
+        padding: 1rem !important;
+      }
+
+      #toast {
+        bottom: 5.75rem !important;
+        width: calc(100% - 2rem);
+        max-width: 28rem;
+      }
+
+      #toast>div {
+        width: 100%;
+        justify-content: center;
+        border-radius: 1rem !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 380px) {
+      #content-container header button[title*="Configuración"] {
+        display: none !important;
+      }
+
+      #content-container header .w-10.h-10 {
+        width: 2.25rem !important;
+        height: 2.25rem !important;
+      }
+
+      .mobile-bottom-link {
+        font-size: .54rem;
+      }
+
+      .mobile-bottom-link .material-symbols-outlined {
+        font-size: 1.15rem;
+      }
+
+      table.mobile-card-table tbody td {
+        grid-template-columns: 1fr;
+        gap: .25rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="flex flex-col min-h-screen text-on-surface">
+  <!-- SKELETON LOADING CONTAINER -->
+  <div class="w-full min-h-screen flex flex-col" id="skeleton-container">
+    <!-- Sidebar Skeleton -->
+    <aside
+      class="fixed left-0 top-0 h-full w-[280px] z-50 transform -translate-x-full md:translate-x-0 bg-[#2A1E17] border-r border-[#3B2418]/40 shadow-2xl flex flex-col py-6 px-4 gap-6">
+      <div class="px-2 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl shimmer"></div>
+        <div class="flex flex-col gap-1.5 flex-1">
+          <div class="h-4 w-24 rounded shimmer"></div>
+          <div class="h-2 w-16 rounded shimmer opacity-60"></div>
+        </div>
+      </div>
+      <div class="space-y-3 mt-4">
+        <div class="h-10 w-full rounded-xl shimmer"></div>
+        <div class="h-10 w-full rounded-xl shimmer"></div>
+        <div class="h-10 w-full rounded-xl shimmer"></div>
+        <div class="h-10 w-full rounded-xl shimmer"></div>
+        <div class="h-10 w-full rounded-xl shimmer"></div>
+      </div>
+      <div class="mt-auto pt-4 border-t border-white/5">
+        <div class="h-10 w-full rounded-xl shimmer"></div>
+      </div>
+    </aside>
+    <!-- Header Skeleton -->
+    <header
+      class="fixed top-0 right-0 w-full md:w-[calc(100%-280px)] z-40 bg-[#F5EBE0]/85 backdrop-blur-xl border-b border-[#3B2418]/15 shadow-md flex justify-between items-center px-6 md:px-10 h-20">
+      <div class="flex items-center gap-4 flex-1">
+        <div class="w-8 h-8 rounded-full shimmer md:hidden"></div>
+        <div class="h-6 w-32 rounded shimmer"></div>
+      </div>
+      <div class="flex items-center gap-6">
+        <div class="w-8 h-8 rounded-full shimmer"></div>
+        <div class="w-8 h-8 rounded-full shimmer"></div>
+        <div class="w-10 h-10 rounded-full shimmer"></div>
+      </div>
+    </header>
+    <!-- Main Content Skeleton -->
+    <main class="flex-grow main-content-offset pt-28 pb-12 px-6 md:px-10 space-y-6">
+      <header class="space-y-2">
+        <div class="h-8 w-48 rounded-xl shimmer"></div>
+        <div class="h-4 w-96 rounded shimmer"></div>
+      </header>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Profile details card -->
+        <div class="lg:col-span-8 space-y-6">
+          <div class="glass-card p-6 flex flex-col md:flex-row gap-8 items-center md:items-start">
+            <div class="w-32 h-32 rounded-full shimmer"></div>
+            <div class="flex-grow space-y-4 w-full">
+              <div class="space-y-2">
+                <div class="h-6 w-48 rounded shimmer"></div>
+                <div class="h-4 w-32 rounded shimmer"></div>
+              </div>
+              <div class="h-24 w-full rounded-xl bg-gray-100 shimmer"></div>
+            </div>
+          </div>
+          <!-- Personal info form skeleton -->
+          <div class="glass-card p-6 space-y-4">
+            <div class="h-5 w-40 rounded shimmer"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="h-10 w-full rounded-xl bg-gray-100 shimmer"></div>
+              <div class="h-10 w-full rounded-xl bg-gray-100 shimmer"></div>
+              <div class="h-10 w-full rounded-xl bg-gray-100 shimmer"></div>
+              <div class="h-10 w-full rounded-xl bg-gray-100 shimmer"></div>
+            </div>
+            <div class="h-10 w-32 rounded-xl bg-gray-100 shimmer ml-auto"></div>
+          </div>
+        </div>
+        <!-- Security and Activity right panel -->
+        <div class="lg:col-span-4 space-y-6">
+          <div class="glass-card p-6 space-y-4">
+            <div class="h-5 w-32 rounded shimmer"></div>
+            <div class="space-y-3">
+              <div class="h-10 w-full rounded-xl bg-gray-100 shimmer"></div>
+              <div class="h-10 w-full rounded-xl bg-gray-100 shimmer"></div>
+              <div class="h-10 w-full rounded-xl bg-gray-100 shimmer"></div>
+            </div>
+            <div class="h-10 w-full rounded-xl bg-gray-100 shimmer mt-4"></div>
+          </div>
+          <div class="glass-card p-6 space-y-4">
+            <div class="h-5 w-40 rounded shimmer"></div>
+            <div class="space-y-4 mt-4">
+              <div class="h-12 w-full rounded-xl bg-gray-100 shimmer"></div>
+              <div class="h-12 w-full rounded-xl bg-gray-100 shimmer"></div>
+              <div class="h-12 w-full rounded-xl bg-gray-100 shimmer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- Footer Skeleton -->
+    <footer class="main-content-offset mt-auto bg-black/40 py-6 px-6 md:px-10 flex justify-between items-center">
+      <div class="h-4 w-64 rounded shimmer"></div>
+      <div class="h-4 w-32 rounded shimmer"></div>
+    </footer>
+  </div>
+  <!-- REAL CONTENT CONTAINER -->
+  <div class="w-full min-h-screen flex flex-col opacity-0 translate-y-2 transition-all duration-300 pointer-events-none"
+    id="content-container">
+    <!-- NavigationDrawer / Sidebar -->
+    <aside
+      class="fixed left-0 top-0 h-full w-[280px] z-50 transform -translate-x-full md:translate-x-0 sidebar-transition bg-[#2A1E17] border-r border-[#3B2418]/40 shadow-2xl flex flex-col py-6 text-[#F5EBE0]"
+      id="sidebar">
+      <button aria-label="Cerrar menú principal" class="mobile-sidebar-close" onclick="toggleSidebar(false)"
+        type="button">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+      <!-- Sidebar Header -->
+      <div class="px-6 mb-8 flex flex-col items-start gap-1">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-[#C5A059] rounded-xl flex items-center justify-center shadow-inner">
+            <span class="material-symbols-outlined text-[#3B2418] font-bold">shield</span>
+          </div>
+          <div class="flex flex-col">
+            <span
+              class="font-headline-md text-lg font-bold text-[#F5EBE0] tracking-tight leading-tight">SafeDefense</span>
+            <span class="text-[9px] uppercase tracking-[0.2em] text-[#C5A059] font-bold">Panel Admin</span>
+          </div>
+        </div>
+      </div>
+      <!-- Navigation Links -->
+      <nav class="flex-1 space-y-1.5 overflow-y-auto px-4">
+        <a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200"
+          href="dashboard.html" id="nav-dashboard">
+          <span class="material-symbols-outlined">dashboard</span>
+          <span class="font-medium text-sm">Dashboard</span>
+        </a>
+        <a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200"
+          href="usuarios.html" id="nav-usuarios">
+          <span class="material-symbols-outlined">group</span>
+          <span class="font-medium text-sm">Usuarios</span>
+        </a>
+        <a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200"
+          href="catalogo-regulado.html" id="nav-catalogo-regulado">
+          <span class="material-symbols-outlined">inventory_2</span>
+          <span class="font-medium text-sm">Catálogo regulado</span>
+        </a>
+        <a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200"
+          href="citas.html" id="nav-citas">
+          <span class="material-symbols-outlined">calendar_today</span>
+          <span class="font-medium text-sm">Citas</span>
+        </a>
+        <a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200"
+          href="recordatorios.html" id="nav-recordatorios">
+          <span class="material-symbols-outlined">alarm</span>
+          <span class="font-medium text-sm">Recordatorios</span>
+        </a>
+        <a class="flex items-center gap-x-3 px-4 py-3 rounded-xl bg-[#C5A059] text-[#3B2418] font-bold shadow-lg"
+          href="perfil.html" id="nav-perfil">
+          <span class="material-symbols-outlined">person</span>
+          <span class="font-medium text-sm">Perfil</span>
+        </a>
+      </nav>
+
+
+    </aside>
+    <!-- Overlay for mobile sidebar -->
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 hidden" id="sidebar-overlay" onclick="toggleSidebar()">
+    </div>
+    <!-- TopAppBar / Header -->
+    <header
+      class="fixed top-0 right-0 w-full md:w-[calc(100%-280px)] z-40 bg-[#F5EBE0]/85 backdrop-blur-xl border-b border-[#3B2418]/15 shadow-md flex justify-between items-center px-6 md:px-10 h-20 text-[#3B2418]">
+      <div class="flex items-center gap-4">
+        <button class="md:hidden text-[#3B2418] p-2 hover:bg-[#3B2418]/5 rounded-full transition-all focus:outline-none"
+          onclick="toggleSidebar()">
+          <span class="material-symbols-outlined text-2xl">menu</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[#83501B] text-2xl font-bold">shield</span>
+          <h1 class="font-headline-lg text-lg md:text-xl font-bold text-[#3B2418] tracking-tight">SafeDefense</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 md:gap-6">
+        <!-- Notifications/Reminders Bell -->
+        <button class="relative p-2 rounded-full hover:bg-[#3B2418]/5 transition-all text-[#83501B] active:scale-90"
+          onclick="window.location.href='recordatorios.html'" title="Ver Recordatorios">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-[#ba1a1a] rounded-full"></span>
+        </button>
+        <!-- Settings Icon -->
+        <button class="p-2 rounded-full hover:bg-[#3B2418]/5 transition-all text-[#83501B] active:scale-90"
+          onclick="window.location.href='perfil.html'" title="Configuración de Perfil">
+          <span class="material-symbols-outlined">settings</span>
+        </button>
+        <!-- Admin Profile Info -->
+        <div class="flex items-center gap-3 pl-4 border-l border-[#3B2418]/15">
+          <div class="text-right hidden sm:block">
+            <p class="text-sm font-bold text-[#3B2418] leading-none">Juan Pérez</p>
+            <p class="text-[10px] uppercase font-bold text-[#83501B] mt-1 font-semibold">Administrador</p>
+          </div>
+          <div
+            class="w-10 h-10 rounded-full border-2 border-[#C5A059] cursor-pointer overflow-hidden transition-all hover:scale-105"
+            onclick="window.location.href='perfil.html'">
+            <img alt="Juan Pérez avatar" class="w-full h-full object-cover"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEoXvTP65uQ9R-7cS1w03VV31zSlxUA2c8D5NXZU6aRzh5wrz2YeT2XS9QEzLKYXFUiGIOC1slucfe2I5MU7B30Sty4alwStCnNtpTI3KJ4hDvhheCHkScaQ4jTidH7DhHh4XwqVNWJzzmBVjWUgSVFvg9G37ld2w8rbozcY6OuBK6pVb95jqLx5hWtUlxjkFXHvLHUitubJk83GtsbrqeUl4TO0cx-y4l_icbKCrsqgVayYMJ77d9h56OZSrEyM5CUgTq6Ns_oA" />
+          </div>
+        </div>
+      </div>
+    </header>
+    <!-- Main Content -->
+    <main class="flex-grow main-content-offset pt-28 pb-12 px-6 md:px-10 space-y-6">
+      <header class="mb-4">
+        <h1 class="text-2xl lg:text-3xl font-extrabold text-white drop-shadow-md">Mi Perfil</h1>
+        <p class="text-[#F5EBE0] opacity-90 mt-1">Administra tu información personal y configura la seguridad de tu
+          cuenta.</p>
+      </header>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Column Left: Profile & Data -->
+        <div class="lg:col-span-8 space-y-6">
+          <!-- Main Profile Card -->
+          <div class="glass-card rounded-xl p-6 md:p-8 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 opacity-[0.03] rotate-12 -mr-8 -mt-8 pointer-events-none">
+              <span class="material-symbols-outlined text-[120px]">security</span>
+            </div>
+            <div class="flex flex-col md:flex-row gap-8 items-center md:items-start z-10 relative">
+              <!-- Photo Column -->
+              <div class="flex flex-col items-center gap-4 shrink-0">
+                <div class="relative group cursor-pointer" id="profile-img-container">
+                  <img class="w-32 h-32 rounded-full border-4 border-white shadow-md object-cover" id="profile-img"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEoXvTP65uQ9R-7cS1w03VV31zSlxUA2c8D5NXZU6aRzh5wrz2YeT2XS9QEzLKYXFUiGIOC1slucfe2I5MU7B30Sty4alwStCnNtpTI3KJ4hDvhheCHkScaQ4jTidH7DhHh4XwqVNWJzzmBVjWUgSVFvg9G37ld2w8rbozcY6OuBK6pVb95jqLx5hWtUlxjkFXHvLHUitubJk83GtsbrqeUl4TO0cx-y4l_icbKCrsqgVayYMJ77d9h56OZSrEyM5CUgTq6Ns_oA" />
+                  <div
+                    class="absolute inset-0 bg-black/40 rounded-full opacity-0 group-hover:opacity-100 flex flex-col gap-2 p-2 items-center justify-center transition-opacity">
+                    <button class="bg-white text-[#3B2418] text-[10px] font-bold px-2 py-1 rounded hover:bg-[#F5EBE0]"
+                      id="change-photo-btn">📷 Cambiar</button>
+                    <button class="bg-[#ba1a1a] text-white text-[10px] font-bold px-2 py-1 rounded hover:opacity-90"
+                      id="remove-photo-btn">🗑 Eliminar</button>
+                  </div>
+                </div>
+                <span
+                  class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-bold flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                  Activo
+                </span>
+              </div>
+              <!-- Info Grid Column -->
+              <div class="flex-grow space-y-4 w-full text-center md:text-left">
+                <div>
+                  <h2 class="text-xl md:text-2xl font-extrabold text-[#3B2418]" id="display-name">Juan Pérez</h2>
+                  <p class="text-[#83501B] font-bold text-sm">Administrador General</p>
+                </div>
+                <div
+                  class="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-4 text-xs bg-[#F5EBE0]/50 p-4 rounded-xl border border-[#3B2418]/15">
+                  <div class="flex items-start gap-2.5 text-[#51443a]">
+                    <span class="material-symbols-outlined text-[#83501B] text-lg">badge</span>
+                    <div>
+                      <p class="text-[9px] font-bold uppercase tracking-wider opacity-60">Rol</p>
+                      <p class="font-bold text-[#3B2418]">Administrador Central</p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-2.5 text-[#51443a]">
+                    <span class="material-symbols-outlined text-[#83501B] text-lg">mail</span>
+                    <div>
+                      <p class="text-[9px] font-bold uppercase tracking-wider opacity-60">Correo</p>
+                      <p class="font-bold text-[#3B2418] break-all" id="display-email">admin@safedefense.com</p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-2.5 text-[#51443a]">
+                    <span class="material-symbols-outlined text-[#83501B] text-lg">phone</span>
+                    <div>
+                      <p class="text-[9px] font-bold uppercase tracking-wider opacity-60">Teléfono</p>
+                      <p class="font-bold text-[#3B2418]" id="display-phone">+51 987 654 321</p>
+                    </div>
+                  </div>
+                  <div class="flex items-start gap-2.5 text-[#51443a]">
+                    <span class="material-symbols-outlined text-[#83501B] text-lg">calendar_today</span>
+                    <div>
+                      <p class="text-[9px] font-bold uppercase tracking-wider opacity-60">Miembro desde</p>
+                      <p class="font-bold text-[#3B2418]">12 Mayo 2024</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Edit Data Section -->
+          <div class="glass-card p-6">
+            <div class="flex items-center gap-2 mb-6 border-b border-[#3B2418]/15 pb-4">
+              <span class="material-symbols-outlined text-[#83501B] font-bold">person_edit</span>
+              <h3 class="text-sm font-bold text-[#3B2418] uppercase tracking-wider">Información Personal</h3>
+            </div>
+            <form class="grid grid-cols-1 md:grid-cols-2 gap-4" id="profile-form" novalidate="">
+              <div class="flex flex-col gap-1 text-xs" id="field-name">
+                <label class="font-bold text-[#51443a]">Nombre</label>
+                <input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 text-xs text-primary"
+                  id="input-name" required="" type="text" value="Juan" />
+                <p class="error-message">El nombre es obligatorio.</p>
+              </div>
+              <div class="flex flex-col gap-1 text-xs" id="field-lastname">
+                <label class="font-bold text-[#51443a]">Apellidos</label>
+                <input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 text-xs text-primary"
+                  id="input-lastname" required="" type="text" value="Pérez" />
+                <p class="error-message">Los apellidos son obligatorios.</p>
+              </div>
+              <div class="flex flex-col gap-1 text-xs" id="field-email">
+                <label class="font-bold text-[#51443a]">Email</label>
+                <input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 text-xs text-primary"
+                  id="input-email" required="" type="email" value="admin@safedefense.com" />
+                <p class="error-message">Introduce un email válido.</p>
+              </div>
+              <div class="flex flex-col gap-1 text-xs" id="field-phone">
+                <label class="font-bold text-[#51443a]">Teléfono</label>
+                <input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 text-xs text-primary"
+                  id="input-phone" required="" type="tel" value="+51 987 654 321" />
+                <p class="error-message">Introduce un número de teléfono válido.</p>
+              </div>
+              <div class="md:col-span-2 flex justify-end mt-2">
+                <button
+                  class="bg-[#83501B] hover:bg-[#3B2418] text-white font-bold px-6 py-2.5 rounded-xl transition-all active:scale-95 flex items-center justify-center gap-2 shadow-md text-xs"
+                  id="save-profile" type="submit">
+                  <span class="material-symbols-outlined text-sm font-bold">save</span> Guardar cambios
+                </button>
+              </div>
+            </form>
+          </div>
+          <!-- Simplified Preferences Section -->
+          <div class="glass-card p-6">
+            <div class="flex items-center gap-2 mb-6 border-b border-[#3B2418]/15 pb-4">
+              <span class="material-symbols-outlined text-[#83501B] font-bold">settings_applications</span>
+              <h3 class="text-sm font-bold text-[#3B2418] uppercase tracking-wider">Ajustes del Sistema</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+              <div class="flex flex-col gap-1">
+                <label class="font-bold text-[#51443a]">Idioma del Sistema</label>
+                <select class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 text-xs text-primary"
+                  id="pref-lang">
+                  <option value="es">Español</option>
+                  <option value="en">English (Lectura)</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between p-3 rounded-xl bg-[#3B2418]/5 border border-[#3B2418]/10">
+                  <div class="flex items-center gap-2 text-primary font-bold">
+                    <span class="material-symbols-outlined text-sm">notifications_active</span>
+                    <span>Activar recordatorios automáticos</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input checked="" class="sr-only peer" id="pref-reminders" type="checkbox" />
+                    <div
+                      class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#83501B]">
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Column Right: Security & Activity -->
+        <div class="lg:col-span-4 space-y-6">
+          <!-- Security Card -->
+          <div class="glass-card p-6">
+            <div class="flex items-center gap-2 mb-6 border-b border-[#3B2418]/15 pb-4">
+              <span class="material-symbols-outlined text-[#83501B] font-bold">security</span>
+              <h3 class="text-sm font-bold text-[#3B2418] uppercase tracking-wider">Seguridad</h3>
+            </div>
+            <form class="space-y-4 text-xs text-[#51443a]" id="password-form">
+              <div class="flex flex-col gap-1">
+                <label class="font-bold uppercase tracking-wider">Contraseña actual</label>
+                <input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 text-xs text-primary"
+                  id="current-pass" required="" type="password" />
+              </div>
+              <div class="flex flex-col gap-1">
+                <label class="font-bold uppercase tracking-wider">Nueva contraseña</label>
+                <input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 text-xs text-primary"
+                  id="new-pass" required="" type="password" />
+              </div>
+              <div class="w-full bg-gray-150 h-1.5 rounded overflow-hidden mt-1">
+                <div class="h-full bg-gray-300 transition-all duration-300 w-0" id="pass-strength-bar"></div>
+              </div>
+              <span class="text-[10px] font-bold text-[#83501B]" id="pass-label">Fortaleza: -</span>
+              <div class="flex flex-col gap-1">
+                <label class="font-bold uppercase tracking-wider">Confirmar nueva</label>
+                <input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 text-xs text-primary"
+                  id="confirm-pass" required="" type="password" />
+              </div>
+              <button
+                class="w-full bg-[#83501B] hover:bg-[#3B2418] text-white py-3 rounded-xl font-bold transition-all active:scale-95 shadow-md mt-2 text-xs"
+                id="update-password-btn" type="submit">
+                Actualizar contraseña
+              </button>
+              <button
+                class="w-full border border-[#3B2418]/20 text-[#3B2418] hover:bg-[#3B2418]/5 py-3 rounded-xl font-bold transition-all active:scale-95 flex items-center justify-center gap-2 text-xs"
+                id="close-all-sessions-btn" type="button">
+                <span class="material-symbols-outlined text-sm">lock_reset</span> Cerrar todas las sesiones
+              </button>
+            </form>
+          </div>
+          <!-- Recent Activity -->
+          <div class="glass-card p-6">
+            <div class="flex items-center gap-2 mb-6 border-b border-[#3B2418]/15 pb-4">
+              <span class="material-symbols-outlined text-[#83501B] font-bold">timeline</span>
+              <h3 class="text-sm font-bold text-[#3B2418] uppercase tracking-wider">Actividad Reciente</h3>
+            </div>
+            <div class="space-y-6 relative timeline-line text-xs" id="activity-list">
+              <!-- Activities will be rendered here -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <!-- Footer -->
+    <footer class="main-content-offset mt-auto bg-black/40 border-t border-white/5 py-6 px-6 md:px-10 text-white/70">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
+        <span>© 2026 SafeDefense. Plataforma institucional de orientación y gestión informativa.</span>
+        <div class="flex gap-6 font-semibold">
+          <a class="text-[#C5A059] hover:underline" href="#">v2.4.0 Stable</a>
+          <a class="hover:text-white transition-colors" href="#">Soporte Técnico</a>
+          <a class="hover:text-white transition-colors" href="#">Privacidad</a>
+        </div>
+      </div>
+    </footer>
+    <!-- Navegación fija para móviles -->
+    <nav aria-label="Navegación móvil" id="mobile-bottom-nav">
+      <a class="mobile-bottom-link" href="dashboard.html"><span
+          class="material-symbols-outlined">dashboard</span><span>Dashboard</span></a>
+      <a class="mobile-bottom-link" href="usuarios.html"><span
+          class="material-symbols-outlined">group</span><span>Usuarios</span></a>
+      <a class="mobile-bottom-link" href="citas.html"><span
+          class="material-symbols-outlined">calendar_today</span><span>Citas</span></a>
+      <a class="mobile-bottom-link" href="recordatorios.html"><span
+          class="material-symbols-outlined">notifications</span><span>Recordatorios</span></a>
+      <a class="mobile-bottom-link" href="catalogo-regulado.html"><span
+          class="material-symbols-outlined">inventory_2</span><span>Catálogo</span></a>
+    </nav>
+  </div>
+
+  <div class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/60 backdrop-blur-sm" id="action-modal">
+    <div class="glass-card w-full max-w-sm overflow-hidden shadow-2xl p-6 text-center mx-4">
+      <div class="w-16 h-16 rounded-full bg-[#ffdad6] text-[#ba1a1a] flex items-center justify-center mx-auto mb-4">
+        <span class="material-symbols-outlined text-4xl">help</span>
+      </div>
+      <h3 class="text-xl font-bold text-[#3B2418] mb-2" id="modal-title">Confirmar acción</h3>
+      <p class="text-sm text-[#51443a] mb-6" id="modal-desc">Revisa la información antes de continuar.</p>
+      <div class="flex gap-3">
+        <button
+          class="flex-1 py-2.5 rounded-xl border border-[#3B2418]/20 text-[#3B2418] font-bold hover:bg-[#3B2418]/5 transition-all"
+          id="cancel-action-btn">Cancelar</button>
+        <button class="flex-1 py-2.5 rounded-xl bg-[#ba1a1a] text-white font-bold hover:bg-[#93000a] transition-all"
+          id="confirm-action-btn">Aceptar</button>
+      </div>
+    </div>
+  </div>
+  <!-- Toast Notification Container -->
+  <div
+    class="fixed bottom-10 left-1/2 -translate-x-1/2 z-[110] transform translate-y-20 transition-all duration-300 opacity-0 pointer-events-none"
+    id="toast">
+    <div
+      class="bg-[#3B2418] text-[#FDFBF7] px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 border border-[#C5A059]">
+      <span class="material-symbols-outlined text-sm text-[#C5A059]" id="toast-icon">check_circle</span>
+      <span class="font-bold text-sm" id="toast-message">Mensaje de notificación</span>
+    </div>
+  </div>
+  <script>
+    // Simulate load transition
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const skeleton = document.getElementById('skeleton-container');
+        const content = document.getElementById('content-container');
+        if (skeleton && content) {
+          skeleton.classList.add('transition-opacity', 'duration-300', 'opacity-0');
+          setTimeout(() => {
+            skeleton.classList.add('hidden');
+            content.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+            content.classList.add('transition-all', 'duration-300', 'opacity-100', 'translate-y-0');
+          }, 300);
+        }
+      }, 700);
+    });
+
+    const STORAGE_KEY = 'safedefense_profile_data';
+    const ACTIVITY_KEY = 'safedefense_activity_logs';
+
+    let profileData = {
+      name: 'Juan',
+      lastname: 'Pérez',
+      email: 'admin@safedefense.pe',
+      phone: '+51 987 654 321',
+      lang: 'es',
+      reminders: true,
+      profilePic: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAEoXvTP65uQ9R-7cS1w03VV31zSlxUA2c8D5NXZU6aRzh5wrz2YeT2XS9QEzLKYXFUiGIOC1slucfe2I5MU7B30Sty4alwStCnNtpTI3KJ4hDvhheCHkScaQ4jTidH7DhHh4XwqVNWJzzmBVjWUgSVFvg9G37ld2w8rbozcY6OuBK6pVb95jqLx5hWtUlxjkFXHvLHUitubJk83GtsbrqeUl4TO0cx-y4l_icbKCrsqgVayYMJ77d9h56OZSrEyM5CUgTq6Ns_oA'
+    };
+
+    let activities = [
+      { id: 1, icon: 'login', color: 'bg-[#83501B]', time: 'Hoy, 09:00', text: 'Inicio de sesión' },
+      { id: 2, icon: 'person', color: 'bg-[#C5A059]', time: 'Ayer, 16:45', text: 'Actualizó información de un usuario' },
+      { id: 3, icon: 'event', color: 'bg-green-700', time: '16 Julio, 11:20', text: 'Reprogramó una cita psicológica' },
+      { id: 4, icon: 'notifications', color: 'bg-[#3B2418]', time: '15 Julio, 18:00', text: 'Se enviaron 18 recordatorios automáticos' }
+    ];
+
+    // Toast System
+    function showToast(message, icon = "check_circle") {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').innerText = message;
+      document.getElementById('toast-icon').innerText = icon;
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+
+    function validateField(id, regex = null) {
+      const input = document.getElementById(id);
+      const field = document.getElementById(`field-${id.replace('input-', '')}`);
+      let isValid = true;
+
+      if (input.required && !input.value.trim()) {
+        isValid = false;
+      } else if (regex && !regex.test(input.value)) {
+        isValid = false;
+      }
+
+      if (!isValid) {
+        field.classList.add('has-error');
+      } else {
+        field.classList.remove('has-error');
+      }
+      return isValid;
+    }
+
+    function init() {
+      const savedData = localStorage.getItem(STORAGE_KEY);
+      if (savedData) profileData = JSON.parse(savedData);
+
+      const savedActivities = localStorage.getItem(ACTIVITY_KEY);
+      if (savedActivities) activities = JSON.parse(savedActivities);
+
+      syncUI();
+      renderActivities();
+      setupEventListeners();
+    }
+
+    function syncUI() {
+      document.getElementById('display-name').textContent = `${profileData.name} ${profileData.lastname}`;
+      document.getElementById('display-email').textContent = profileData.email;
+      document.getElementById('display-phone').textContent = profileData.phone;
+      document.getElementById('profile-img').src = profileData.profilePic;
+
+      document.getElementById('input-name').value = profileData.name;
+      document.getElementById('input-lastname').value = profileData.lastname;
+      document.getElementById('input-email').value = profileData.email;
+      document.getElementById('input-phone').value = profileData.phone;
+
+      document.getElementById('pref-lang').value = profileData.lang;
+      document.getElementById('pref-reminders').checked = profileData.reminders;
+    }
+
+    function renderActivities() {
+      const container = document.getElementById('activity-list');
+      container.innerHTML = '';
+
+      activities.slice(0, 5).forEach(act => {
+        const item = document.createElement('div');
+        item.className = 'relative pl-8 transition-all hover:translate-x-1 duration-300';
+        item.innerHTML = `
+                    <div class="absolute left-0 w-6 h-6 rounded-full ${act.color} flex items-center justify-center z-10 border-4 border-white shadow-sm">
+                        <span class="material-symbols-outlined text-[10px] text-white" style="font-variation-settings: 'FILL' 1;">${act.icon}</span>
+                    </div>
+                    <div class="text-[10px] font-bold text-[#51443a] opacity-60">${act.time}</div>
+                    <div class="text-xs font-bold text-[#3B2418] mt-0.5">${act.text}</div>
+                `;
+        container.appendChild(item);
+      });
+    }
+
+    // Custom action dialog box
+    function showDialog(title, desc, icon, iconBgClass, confirmLabel, onConfirm) {
+      const modal = document.getElementById('action-modal');
+      const mTitle = document.getElementById('modal-title');
+      const mDesc = document.getElementById('modal-desc');
+      const mConfirmBtn = document.getElementById('confirm-action-btn');
+      const mCancelBtn = document.getElementById('cancel-action-btn');
+
+      mTitle.textContent = title;
+      mDesc.textContent = desc;
+      mConfirmBtn.textContent = confirmLabel;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      mCancelBtn.onclick = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      mConfirmBtn.onclick = () => {
+        onConfirm();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+    }
+
+    function setupEventListeners() {
+      // Real-time validation
+      document.getElementById('input-name').oninput = () => validateField('input-name');
+      document.getElementById('input-lastname').oninput = () => validateField('input-lastname');
+      document.getElementById('input-email').oninput = () => validateField('input-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+      document.getElementById('input-phone').oninput = () => validateField('input-phone', /^\+?[0-9\s-]{7,15}$/);
+
+      // Personal Info Form
+      document.getElementById('profile-form').onsubmit = (e) => {
+        e.preventDefault();
+
+        const v1 = validateField('input-name');
+        const v2 = validateField('input-lastname');
+        const v3 = validateField('input-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+        const v4 = validateField('input-phone', /^\+?[0-9\s-]{7,15}$/);
+
+        if (v1 && v2 && v3 && v4) {
+          profileData.name = document.getElementById('input-name').value;
+          profileData.lastname = document.getElementById('input-lastname').value;
+          profileData.email = document.getElementById('input-email').value;
+          profileData.phone = document.getElementById('input-phone').value;
+
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(profileData));
+          syncUI();
+
+          // Specific toast requested
+          showToast("Información actualizada correctamente.");
+        } else {
+          showToast("Por favor revisa los campos requeridos.", "error");
+        }
+      };
+
+      // Preferences Lang
+      document.getElementById('pref-lang').onchange = (e) => {
+        profileData.lang = e.target.value;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(profileData));
+        showToast("Preferencia de idioma guardada para la demostración.");
+      };
+
+      // Preferences Reminders
+      document.getElementById('pref-reminders').onchange = (e) => {
+        profileData.reminders = e.target.checked;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(profileData));
+        showToast("Ajustes de recordatorios actualizados.");
+      };
+
+      // Password strength feedback
+      document.getElementById('new-pass').oninput = (e) => {
+        const val = e.target.value;
+        const bar = document.getElementById('pass-strength-bar');
+        const label = document.getElementById('pass-label');
+
+        let score = 0;
+        if (val.length >= 8) score++;
+        if (/[A-Z]/.test(val)) score++;
+        if (/[0-9]/.test(val)) score++;
+
+        if (val.length === 0) {
+          bar.style.width = '0%';
+          label.textContent = 'Fortaleza: -';
+        } else if (score < 2) {
+          bar.style.width = '33%';
+          bar.className = 'h-full bg-[#ba1a1a] transition-all duration-300';
+          label.textContent = 'Fortaleza: Débil';
+        } else if (score === 2) {
+          bar.style.width = '66%';
+          bar.className = 'h-full bg-[#C5A059] transition-all duration-300';
+          label.textContent = 'Fortaleza: Media';
+        } else {
+          bar.style.width = '100%';
+          bar.className = 'h-full bg-green-500 transition-all duration-300';
+          label.textContent = 'Fortaleza: Fuerte';
+        }
+      };
+
+      // Update Password
+      document.getElementById('password-form').onsubmit = (e) => {
+        e.preventDefault();
+        const currentPass = document.getElementById('current-pass').value;
+        const newPass = document.getElementById('new-pass').value;
+        const confirmPass = document.getElementById('confirm-pass').value;
+
+        if (!currentPass) {
+          showToast("Debe ingresar su contraseña actual.", "error");
+          return;
+        }
+
+        if (newPass.length < 8 || !/[A-Z]/.test(newPass) || !/[0-9]/.test(newPass)) {
+          showToast("La nueva contraseña no cumple los requisitos.", "error");
+          return;
+        }
+
+        if (newPass !== confirmPass) {
+          showToast("Las contraseñas no coinciden.", "error");
+          return;
+        }
+
+        const storedPassword = localStorage.getItem('safedefense_demo_password') || 'admin123';
+        if (currentPass !== storedPassword) {
+          showToast("La contraseña actual no coincide.", "error");
+          return;
+        }
+        localStorage.setItem('safedefense_demo_password', newPass);
+        showToast("Contraseña de demostración modificada.");
+
+        e.target.reset();
+        document.getElementById('pass-strength-bar').style.width = '0%';
+        document.getElementById('pass-label').textContent = 'Fortaleza: -';
+      };
+
+      // Photo update simulations
+      document.getElementById('change-photo-btn').onclick = () => {
+        const newPic = prompt("Introduce la URL de tu foto de perfil:", profileData.profilePic);
+        if (newPic) {
+          profileData.profilePic = newPic;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(profileData));
+          syncUI();
+          showToast("Fotografía de perfil cambiada.");
+        }
+      };
+
+      document.getElementById('remove-photo-btn').onclick = () => {
+        profileData.profilePic = `https://ui-avatars.com/api/?name=${profileData.name}+${profileData.lastname}&background=3B2418&color=fff`;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(profileData));
+        syncUI();
+        showToast("Imagen de perfil restablecida.");
+      };
+
+      // Sessions closed simulation
+      document.getElementById('close-all-sessions-btn').onclick = () => {
+        showDialog(
+          '¿Cerrar sesión?',
+          '¿Estás seguro de que deseas cerrar tu sesión actual?',
+          'logout',
+          'bg-error-container text-error',
+          'Cerrar sesión',
+          () => {
+            // 1. Limpiar los datos de sesión o estado local (opcional, según tu app)
+            localStorage.clear();
+
+            // 2. Redirigir al index.html
+            window.location.href = 'index.html';
+          }
+        );
+      };
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      if (isOpen) {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+      } else {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+  <script id="safedefense-responsive-controller">
+    (() => {
+      const MOBILE_BREAKPOINT = 768;
+
+      function getNavigationElements() {
+        return {
+          sidebar: document.getElementById('sidebar'),
+          overlay: document.getElementById('sidebar-overlay'),
+          menuButton: document.querySelector('#content-container header button[onclick*="toggleSidebar"]')
+        };
+      }
+
+      function setSidebarOpen(open) {
+        const { sidebar, overlay, menuButton } = getNavigationElements();
+        if (!sidebar || !overlay) return;
+
+        const mobile = window.innerWidth < MOBILE_BREAKPOINT;
+        const shouldOpen = mobile && Boolean(open);
+        sidebar.classList.toggle('-translate-x-full', !shouldOpen && mobile);
+        if (!mobile) sidebar.classList.remove('-translate-x-full');
+        overlay.classList.toggle('hidden', !shouldOpen);
+        document.body.classList.toggle('nav-open', shouldOpen);
+        sidebar.setAttribute('aria-hidden', shouldOpen || !mobile ? 'false' : 'true');
+        if (menuButton) menuButton.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+      }
+
+      window.toggleSidebar = function (forceState) {
+        const { sidebar } = getNavigationElements();
+        if (!sidebar || window.innerWidth >= MOBILE_BREAKPOINT) return;
+        const currentlyOpen = !sidebar.classList.contains('-translate-x-full');
+        setSidebarOpen(typeof forceState === 'boolean' ? forceState : !currentlyOpen);
+      };
+
+      function labelResponsiveTables(root = document) {
+        root.querySelectorAll('table.mobile-card-table').forEach(table => {
+          const labels = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+          table.querySelectorAll('tbody tr').forEach(row => {
+            Array.from(row.children).forEach((cell, index) => {
+              if (cell.tagName === 'TD' && !cell.hasAttribute('colspan')) {
+                cell.dataset.label = labels[index] || 'Dato';
+              }
+            });
+          });
+        });
+      }
+
+      function observeResponsiveTables() {
+        labelResponsiveTables();
+        document.querySelectorAll('table.mobile-card-table tbody').forEach(tbody => {
+          new MutationObserver(() => labelResponsiveTables()).observe(tbody, { childList: true, subtree: true });
+        });
+      }
+
+      function initializeNavigation() {
+        const { sidebar, overlay, menuButton } = getNavigationElements();
+        if (sidebar) {
+          sidebar.setAttribute('aria-label', 'Navegación principal');
+          sidebar.querySelectorAll('a[href]').forEach(link => {
+            link.addEventListener('click', () => {
+              if (window.innerWidth < MOBILE_BREAKPOINT) setSidebarOpen(false);
+            });
+          });
+        }
+        if (overlay) overlay.setAttribute('aria-label', 'Cerrar menú');
+        if (menuButton) {
+          menuButton.setAttribute('aria-label', 'Abrir menú principal');
+          menuButton.setAttribute('aria-controls', 'sidebar');
+          menuButton.setAttribute('aria-expanded', 'false');
+        }
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape') setSidebarOpen(false);
+        });
+        window.addEventListener('resize', () => setSidebarOpen(false), { passive: true });
+        setSidebarOpen(false);
+      }
+
+      function protectSkeletonTransition() {
+        const skeleton = document.getElementById('skeleton-container');
+        const content = document.getElementById('content-container');
+        if (!content) return;
+
+        const syncReadyState = () => {
+          const ready = !content.classList.contains('opacity-0');
+          document.body.classList.toggle('app-ready', ready);
+          if (ready) content.style.visibility = 'visible';
+        };
+        syncReadyState();
+        new MutationObserver(syncReadyState).observe(content, { attributes: true, attributeFilter: ['class'] });
+
+        // Safety fallback: the application cannot remain blocked if a CDN or image is slow.
+        window.setTimeout(() => {
+          if (content.classList.contains('opacity-0')) {
+            if (skeleton) skeleton.classList.add('hidden');
+            content.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+            content.classList.add('opacity-100', 'translate-y-0');
+            syncReadyState();
+          }
+        }, 2600);
+      }
+
+      function initialize() {
+        initializeNavigation();
+        observeResponsiveTables();
+        protectSkeletonTransition();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initialize, { once: true });
+      } else {
+        initialize();
+      }
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description"
+    content="SafeDefense - Orientación legal informativa sobre licencias de uso de arma de fuego en Perú." />
+  <title>SafeDefense</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- ============================================================
+       APP WRAPPER — todo el contenido vive aquí
+       ============================================================ -->
+  <div id="app">
+
+    <!-- ── PANTALLA 1: BIENVENIDA (ACTIVA POR DEFECTO) ── -->
+    <section id="screen-welcome" class="screen active">
+      <div class="welcome-content">
+
+        <div class="welcome-logo">
+          <div class="logo-icon-container">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#904E11" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M9 11l2 2 4-4" stroke="#904E11" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h1 class="app-name">SafeDefense</h1>
+          <p class="app-tagline">Orientación legal para el proceso de licencia de defensa personal</p>
+        </div>
+
+        <div class="welcome-card-custom">
+          <p class="welcome-description-custom">
+            Esta es una aplicación educativa e informativa para ayudarte a organizar tu proceso de licencia de defensa
+            personal en el Perú.
+          </p>
+          <button class="btn-welcome-primary" onclick="showScreen('login')">Comenzar</button>
+          <button class="btn-welcome-link" onclick="showScreen('legal')">Aviso legal</button>
+        </div>
+
+        <div class="welcome-disclaimer-custom">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>Herramienta independiente. No pertenece a SUCAMEC.</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 2: LOGIN (Sin botón de invitado) ── -->
+    <section id="screen-login" class="screen">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('welcome')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Ingresar</span>
+      </div>
+
+      <div class="screen-body">
+        <div class="auth-header">
+          <div class="logo-small">
+            <svg width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20 4L6 10v10c0 8.3 5.9 16 14 18 8.1-2 14-9.7 14-18V10L20 4z" fill="#904E11" opacity="0.15" />
+              <path d="M20 4L6 10v10c0 8.3 5.9 16 14 18 8.1-2 14-9.7 14-18V10L20 4z" stroke="#904E11" stroke-width="1.5"
+                fill="none" />
+              <path d="M14 20l4 4 8-8" stroke="#904E11" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h2>Bienvenido</h2>
+          <p class="auth-sub">Accede a tu guía personalizada</p>
+        </div>
+
+        <div id="login-error" class="alert alert-error" style="display:none;"></div>
+
+        <div class="form-group">
+          <label for="login-email">Correo electrónico</label>
+          <input type="email" id="login-email" placeholder="admin@safedefense.app" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Contraseña</label>
+          <input type="password" id="login-password" placeholder="Tu contraseña" autocomplete="current-password" />
+        </div>
+
+        <button class="btn-primary" onclick="handleLogin()">Ingresar</button>
+        <button class="btn-ghost" onclick="showScreen('register')">Crear cuenta</button>
+
+        <div class="auth-disclaimer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          SafeDefense no realiza trámites oficiales.
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 3: REGISTRO ── -->
+    <section id="screen-register" class="screen">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('login')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Crear cuenta</span>
+      </div>
+
+      <div class="screen-body">
+        <div class="auth-header">
+          <h2>Registro</h2>
+          <p class="auth-sub">Crea tu cuenta informativa</p>
+        </div>
+
+        <div id="register-error" class="alert alert-error" style="display:none;"></div>
+        <div id="register-success" class="alert alert-success" style="display:none;"></div>
+
+        <div class="form-group">
+          <label for="reg-name">Nombres y apellidos</label>
+          <input type="text" id="reg-name" placeholder="Ej: Juan Pérez Ríos" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Correo electrónico</label>
+          <input type="email" id="reg-email" placeholder="correo@ejemplo.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Contraseña</label>
+          <input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <div class="form-group">
+          <label for="reg-confirm">Confirmar contraseña</label>
+          <input type="password" id="reg-confirm" placeholder="Repite tu contraseña" />
+        </div>
+        <div class="form-check">
+          <input type="checkbox" id="reg-terms" />
+          <label for="reg-terms">Acepto los <span class="link-text" onclick="showScreen('privacy')">términos y política
+              de privacidad</span></label>
+        </div>
+
+        <button class="btn-primary" onclick="handleRegister()">Crear cuenta</button>
+        <button class="btn-ghost" onclick="showScreen('login')">Ya tengo cuenta</button>
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 4: DASHBOARD ── -->
+    <section id="screen-home" class="screen has-navbar">
+      <div class="top-bar">
+        <span class="top-bar-title">SafeDefense</span>
+        <button class="icon-btn" onclick="showScreen('reminders')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="screen-body">
+        <div class="greeting-section">
+          <p class="greeting-sub">Bienvenido</p>
+          <h2 class="greeting-name" id="user-greeting">Usuario</h2>
+        </div>
+
+        <!-- Tarjeta de progreso -->
+        <div class="progress-card">
+          <div class="progress-card-header">
+            <span class="progress-label">Progreso del proceso</span>
+            <span class="progress-percent" id="dash-percent">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="dash-progress-bar" style="width:0%"></div>
+          </div>
+          <div class="progress-card-footer">
+            <span id="dash-completed-text">0 de 8 elementos revisados</span>
+            <span class="next-step-badge" id="dash-next-step">Paso 1</span>
+          </div>
+        </div>
+
+        <!-- Próximo paso -->
+        <div class="info-card next-step-card">
+          <div class="info-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          </div>
+          <div class="info-card-body">
+            <span class="info-card-label">Próximo paso recomendado</span>
+            <p class="info-card-text" id="dash-next-action">Revisar las condiciones legales</p>
+          </div>
+          <button class="arrow-btn" onclick="showScreen('guide')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Accesos rápidos -->
+        <h3 class="section-title">Accesos rápidos</h3>
+        <div class="quick-grid">
+          <button class="quick-item" onclick="showScreen('guide')">
+            <div class="quick-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+            </div>
+            <span>Guía paso a paso</span>
+          </button>
+          <button class="quick-item" onclick="showScreen('requirements')">
+            <div class="quick-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+                <polyline points="10 9 9 9 8 9" />
+              </svg>
+            </div>
+            <span>Requisitos</span>
+          </button>
+          <button class="quick-item" onclick="showScreen('checklist')">
+            <div class="quick-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="9 11 12 14 22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+            </div>
+            <span>Checklist</span>
+          </button>
+          <button class="quick-item" onclick="showScreen('centers')">
+            <div class="quick-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </div>
+            <span>Centros</span>
+          </button>
+          <button class="quick-item" onclick="showScreen('catalog')">
+            <div class="quick-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </div>
+            <span>Catálogo</span>
+          </button>
+          <button class="quick-item" onclick="showScreen('reminders')">
+            <div class="quick-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+            </div>
+            <span>Recordatorios</span>
+          </button>
+        </div>
+
+        <!-- Aviso legal -->
+        <div class="alert alert-info">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          App informativa. Verifica siempre la información en fuentes oficiales como SUCAMEC.
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 5: GUÍA PASO A PASO (Esqueletos embebidos) ── -->
+    <section id="screen-guide" class="screen has-navbar">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Guía paso a paso</span>
+      </div>
+
+      <div class="screen-body">
+        <p class="screen-intro">Sigue este proceso referencial para organizar tu consulta sobre licencias de defensa
+          personal.</p>
+
+        <div id="steps-list" class="steps-list">
+          <!-- Skeletons iniciales por diseño -->
+          <div class="step-card">
+            <div class="skeleton skeleton-circle"></div>
+            <div class="step-body" style="width:100%;">
+              <div class="skeleton skeleton-title" style="margin-bottom:10px;"></div>
+              <div class="skeleton skeleton-text long" style="margin-bottom:6px;"></div>
+              <div class="skeleton skeleton-text medium" style="margin-bottom:14px;"></div>
+              <div class="step-footer">
+                <div class="skeleton skeleton-text short" style="height:16px; border-radius:100px;"></div>
+                <div class="skeleton skeleton-btn" style="width:110px; height:36px; border-radius:8px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-warning">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          Los estados son referenciales. Esta app no verifica ni evalúa tu proceso real.
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 6: REQUISITOS (Esqueletos embebidos) ── -->
+    <section id="screen-requirements" class="screen has-navbar">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Requisitos legales</span>
+      </div>
+
+      <div class="screen-body">
+        <p class="screen-intro">Información referencial sobre los requisitos para la licencia de defensa personal.</p>
+
+        <div id="requirements-list" class="requirements-list">
+          <div class="step-card">
+            <div class="skeleton skeleton-circle"></div>
+            <div class="step-body" style="width:100%;">
+              <div class="skeleton skeleton-title" style="margin-bottom:10px;"></div>
+              <div class="skeleton skeleton-text long" style="margin-bottom:6px;"></div>
+              <div class="skeleton skeleton-text medium" style="margin-bottom:14px;"></div>
+              <div class="step-footer">
+                <div class="skeleton skeleton-text short" style="height:16px; border-radius:100px;"></div>
+                <div class="skeleton skeleton-btn" style="width:110px; height:36px; border-radius:8px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-info">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          Verifica los requisitos vigentes directamente en SUCAMEC o fuente oficial.
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 7: DETALLE DE REQUISITO ── -->
+    <section id="screen-req-detail" class="screen has-navbar">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('requirements')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Detalle de requisito</span>
+      </div>
+
+      <div class="screen-body" id="req-detail-content">
+        <!-- Contenido dinámico -->
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 8: CHECKLIST ── -->
+    <section id="screen-checklist" class="screen has-navbar">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Checklist de avance</span>
+      </div>
+
+      <div class="screen-body">
+        <div class="progress-card">
+          <div class="progress-card-header">
+            <span class="progress-label">Avance total</span>
+            <span class="progress-percent" id="check-percent">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="check-progress-bar" style="width:0%"></div>
+          </div>
+          <div class="progress-card-footer">
+            <span id="check-completed-text">0 de 8 elementos completados</span>
+          </div>
+        </div>
+
+        <div id="checklist-items" class="checklist-list"></div>
+
+        <div class="alert alert-warning">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </div>
+
+        <button class="btn-danger" onclick="resetChecklist()">Borrar avance</button>
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 9: CENTROS AUTORIZADOS (Esqueletos embebidos) ── -->
+    <section id="screen-centers" class="screen has-navbar">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Centros autorizados</span>
+      </div>
+
+      <div class="screen-body">
+        <div class="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="text" id="centers-search" placeholder="Buscar por ciudad o distrito..."
+            oninput="filterCenters()" />
+        </div>
+
+        <div class="filter-chips">
+          <button class="chip active" onclick="filterByType('all', this)">Todos</button>
+          <button class="chip" onclick="filterByType('salud', this)">Centros de salud</button>
+          <button class="chip" onclick="filterByType('establecimiento', this)">Establecimientos</button>
+        </div>
+
+        <div id="centers-list" class="centers-list">
+          <div class="step-card">
+            <div class="skeleton skeleton-circle"></div>
+            <div class="step-body" style="width:100%;">
+              <div class="skeleton skeleton-title" style="margin-bottom:10px;"></div>
+              <div class="skeleton skeleton-text long" style="margin-bottom:6px;"></div>
+              <div class="skeleton skeleton-text medium" style="margin-bottom:14px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 10: DETALLE DE CENTRO ── -->
+    <section id="screen-center-detail" class="screen has-navbar">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('centers')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Detalle del centro</span>
+      </div>
+
+      <div class="screen-body" id="center-detail-content">
+        <!-- Contenido dinámico -->
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 11: CATÁLOGO INFORMATIVO (Esqueletos embebidos) ── -->
+    <section id="screen-catalog" class="screen has-navbar">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Catálogo informativo</span>
+      </div>
+
+      <div class="screen-body catalog-screen-body">
+        <section class="catalog-hero">
+          <div class="catalog-hero-icon" aria-hidden="true">i</div>
+          <div>
+            <h2>Catálogo informativo</h2>
+            <p>Explora modelos referenciales y revisa su información básica sin fines comerciales.</p>
+          </div>
+        </section>
+
+        <div class="alert alert-info catalog-alert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          Contenido referencial. No constituye asesoría legal, oferta de venta ni disponibilidad comercial.
+        </div>
+
+        <div id="catalog-list" class="catalog-list catalog-list-pro">
+          <!-- Esqueleto del Catálogo -->
+          <div class="model-card-pro" style="align-items: center;">
+            <div class="skeleton" style="width: 100%; height: 160px; border-radius: 18px;"></div>
+            <div class="model-body-pro">
+              <div class="skeleton skeleton-text short" style="margin-bottom: 6px;"></div>
+              <div class="skeleton skeleton-title" style="width: 80%; margin-bottom: 12px;"></div>
+              <div class="model-divider"></div>
+              <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+                <div class="skeleton skeleton-text medium"></div>
+                <div class="skeleton skeleton-text long"></div>
+              </div>
+              <div class="skeleton skeleton-btn" style="height: 40px; border-radius: 13px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 12: DETALLE DE MODELO ── -->
+    <section id="screen-model-detail" class="screen has-navbar">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('catalog')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Vista del arma</span>
+      </div>
+
+      <div class="screen-body" id="model-detail-content">
+        <!-- Contenido dinámico -->
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 13: RECORDATORIOS ── -->
+    <section id="screen-reminders" class="screen has-navbar">
+      <div class="top-bar">
+        <button class="back-btn" onclick="showScreen('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Recordatorios</span>
+      </div>
+
+      <div class="screen-body">
+        <div id="reminders-list" class="reminders-list"></div>
+
+        <button class="btn-primary" onclick="toggleReminderForm()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Agregar recordatorio
+        </button>
+
+        <div id="reminder-form" class="form-card" style="display:none;">
+          <h3 class="form-card-title">Nuevo recordatorio</h3>
+          <div class="form-group">
+            <label for="rem-title">Título</label>
+            <input type="text" id="rem-title" placeholder="Ej: Revisión de documentos" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="rem-date">Fecha</label>
+              <input type="date" id="rem-date" />
+            </div>
+            <div class="form-group">
+              <label for="rem-time">Hora</label>
+              <input type="time" id="rem-time" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-outline" onclick="toggleReminderForm()">Cancelar</button>
+            <button class="btn-primary btn-sm" onclick="addReminder()">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 14: PERFIL ── -->
+    <!-- ── PANTALLA 14: PERFIL (Con Esqueleto de Carga) ── -->
+    <section id="screen-profile" class="screen has-navbar">
+      <div class="top-bar">
+        <span class="top-bar-title">Mi perfil</span>
+      </div>
+
+      <div class="screen-body" id="profile-body-container">
+        <!-- Esqueleto del Perfil (Se reemplaza dinámicamente) -->
+        <div class="profile-header" style="align-items: center;">
+          <!-- Avatar circular -->
+          <div class="skeleton skeleton-circle" style="width: 72px; height: 72px; margin-bottom: 8px;"></div>
+          <!-- Nombre de usuario -->
+          <div class="skeleton skeleton-title" style="width: 50%; height: 20px; margin-bottom: 6px;"></div>
+          <!-- Correo electrónico -->
+          <div class="skeleton skeleton-text" style="width: 35%; height: 12px; margin-bottom: 4px;"></div>
+        </div>
+
+        <!-- Tarjeta de progreso -->
+        <div class="progress-card">
+          <div class="progress-card-header">
+            <span class="progress-label">Mi progreso</span>
+            <div class="skeleton skeleton-title" style="width: 40px; height: 20px;"></div>
+          </div>
+          <div class="progress-bar-track">
+            <div class="skeleton" style="width: 100%; height: 8px; border-radius: 100px;"></div>
+          </div>
+          <div class="progress-card-footer">
+            <div class="skeleton skeleton-text" style="width: 60%; height: 12px;"></div>
+          </div>
+        </div>
+
+        <!-- Bloque de preferencias -->
+        <div class="profile-section-title">Preferencias</div>
+        <div class="toggle-row" style="align-items: center; gap: 12px;">
+          <div class="skeleton skeleton-text" style="width: 60%; height: 14px;"></div>
+          <div class="skeleton" style="width: 48px; height: 28px; border-radius: 28px; margin-left: auto;"></div>
+        </div>
+        <div class="toggle-row" style="align-items: center; gap: 12px;">
+          <div class="skeleton skeleton-text" style="width: 50%; height: 14px;"></div>
+          <div class="skeleton" style="width: 48px; height: 28px; border-radius: 28px; margin-left: auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 15: AVISO LEGAL ── -->
+    <section id="screen-legal" class="screen">
+      <div class="top-bar">
+        <button class="back-btn" onclick="goBack()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Aviso legal</span>
+      </div>
+
+      <div class="screen-body">
+        <div class="legal-card">
+          <div class="legal-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </div>
+          <h2>Aviso legal</h2>
+          <p>SafeDefense es una herramienta educativa e informativa independiente. No pertenece, representa ni mantiene
+            integración oficial con SUCAMEC ni con otra entidad del Estado peruano.</p>
+          <p>La aplicación <strong>no realiza trámites</strong>, <strong>no evalúa aptitud</strong>, <strong>no emite
+              licencias</strong> y <strong>no garantiza la aprobación</strong> de solicitudes.</p>
+          <p>La información presentada debe verificarse siempre en fuentes oficiales como el portal de SUCAMEC o las
+            normas legales vigentes.</p>
+          <p>Esta simulación ha sido desarrollada con fines académicos exclusivamente.</p>
+        </div>
+        <button class="btn-primary" onclick="goBack()">Volver</button>
+      </div>
+    </section>
+
+    <!-- ── PANTALLA 16: POLÍTICA DE PRIVACIDAD ── -->
+    <section id="screen-privacy" class="screen">
+      <div class="top-bar">
+        <button class="back-btn" onclick="goBack()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <span class="top-bar-title">Política de privacidad</span>
+      </div>
+
+      <div class="screen-body">
+        <div class="legal-card">
+          <div class="legal-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </div>
+          <h2>Política de privacidad</h2>
+          <ul class="legal-list">
+            <li>La simulación usa datos ficticios de ejemplo.</li>
+            <li>No solicita ni almacena DNI.</li>
+            <li>No solicita antecedentes penales ni policiales.</li>
+            <li>No solicita certificados médicos reales.</li>
+            <li>No almacena documentos personales.</li>
+            <li>El progreso puede guardarse localmente solo para simulación (localStorage del navegador).</li>
+            <li>El usuario puede borrar su avance en cualquier momento desde el Checklist.</li>
+            <li>Esta app no envía datos a servidores externos.</li>
+          </ul>
+        </div>
+        <button class="btn-primary" onclick="goBack()">Volver</button>
+      </div>
+    </section>
+
+    <!-- ── BARRA DE NAVEGACIÓN INFERIOR (OCULTA POR DEFECTO AL INICIAR) ── -->
+    <nav id="bottom-nav" class="bottom-nav" style="display:none;">
+      <button class="nav-item" id="nav-home" onclick="showScreen('home')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+        <span>Inicio</span>
+      </button>
+      <button class="nav-item" id="nav-guide" onclick="showScreen('guide')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+        <span>Proceso</span>
+      </button>
+      <button class="nav-item" id="nav-requirements" onclick="showScreen('requirements')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+        </svg>
+        <span>Requisitos</span>
+      </button>
+      <button class="nav-item" id="nav-centers" onclick="showScreen('centers')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        <span>Centros</span>
+      </button>
+      <button class="nav-item" id="nav-profile" onclick="showScreen('profile')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span>Perfil</span>
+      </button>
+    </nav>
+
+  </div><!-- /app -->
+
+  <script src="app.js"></script>
+</body>
+
+</html>

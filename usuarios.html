@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es">
+<head>
+
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SafeDefense - Gestión de Usuarios</title>
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#3B2418",       // Marrón oscuro
+              secondary: "#83501B",     // Marrón medio
+              gold: "#C5A059",          // Dorado
+              cream: "#F5EBE0",         // Crema
+              "cream-dark": "#E6D5C3",    // Crema Oscuro
+              "cream-light": "#FDFBF7",   // Crema Claro
+              dark: "#201B16",          // Texto oscuro
+              error: "#ba1a1a",
+              "error-container": "#ffdad6",
+              "on-error-container": "#93000a",
+              "on-surface-variant": "#51443a"
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              "2xl": "1rem",
+              "3xl": "1.5rem",
+              full: "9999px"
+            },
+            spacing: {
+              "sidebar-width": "280px"
+            }
+          }
+        }
+      }
+    </script>
+<style>
+      body {
+        background: radial-gradient(circle at 50% 50%, #3B2418 0%, #2A1E17 100%);
+        background-attachment: fixed;
+        font-family: 'Hanken Grotesk', sans-serif;
+        color: #201b16;
+        overflow-x: hidden;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.06;
+        pointer-events: none;
+        z-index: -1;
+        background-image: url("https://www.transparenttextures.com/patterns/wood-pattern.png");
+      }
+      .glass-card {
+        background: rgba(255, 252, 250, 0.95);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 1rem; /* rounded-2xl */
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      }
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+      }
+      .sidebar-transition {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      @media (min-width: 768px) {
+        .main-content-offset {
+          margin-left: 280px;
+        }
+      }
+      .modal-backdrop {
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(4px);
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(0,0,0,0.05);
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(131, 80, 27, 0.2);
+        border-radius: 10px;
+      }
+      .license-card-gradient {
+        background: linear-gradient(145deg, #3B2418, #83501B);
+        color: white;
+      }
+      
+      /* Shimmer Animation CSS */
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+      .shimmer {
+        background: linear-gradient(90deg, #E9E9E9 25%, #F5F5F5 50%, #E9E9E9 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite linear;
+      }
+    
+
+      /* ===== SafeDefense responsive stability layer ===== */
+      html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      img, svg, canvas { max-width: 100%; }
+      button, input, select, textarea { max-width: 100%; }
+      .hidden { display: none !important; }
+
+      /* Critical anti-FOUC rule: the real interface cannot appear under the skeleton. */
+      #content-container.opacity-0 {
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      #content-container:not(.opacity-0) { visibility: visible; }
+      #skeleton-container { position: relative; z-index: 1; }
+
+      body.nav-open { overflow: hidden !important; }
+      #sidebar { will-change: transform; }
+      .mobile-sidebar-close { display: none; }
+      #mobile-bottom-nav { display: none; }
+
+      @media (max-width: 767px) {
+        body { background-attachment: scroll; }
+        #content-container main {
+          padding-top: 5.5rem !important;
+          padding-left: 1rem !important;
+          padding-right: 1rem !important;
+          padding-bottom: 7.25rem !important;
+        }
+        #content-container footer {
+          padding-left: 1rem !important;
+          padding-right: 1rem !important;
+          padding-bottom: 6.75rem !important;
+          text-align: center;
+        }
+        #content-container header {
+          height: 4rem !important;
+          padding-left: .75rem !important;
+          padding-right: .75rem !important;
+        }
+        #content-container header h1 {
+          font-size: 1rem !important;
+          line-height: 1.25rem !important;
+          white-space: nowrap;
+        }
+        #content-container header > div:last-child { gap: .4rem !important; }
+        #content-container header button { min-width: 2.5rem; min-height: 2.5rem; }
+
+        #sidebar {
+          width: min(86vw, 320px) !important;
+          max-width: 320px;
+          padding-top: 1.25rem !important;
+        }
+        .mobile-sidebar-close {
+          display: inline-flex !important;
+          position: absolute;
+          top: 1rem;
+          right: 1rem;
+          width: 2.5rem;
+          height: 2.5rem;
+          align-items: center;
+          justify-content: center;
+          border-radius: .75rem;
+          color: #F5EBE0;
+          background: rgba(255,255,255,.08);
+          z-index: 2;
+        }
+        #sidebar-overlay { cursor: pointer; }
+
+        #mobile-bottom-nav {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 95;
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: .1rem;
+          padding: .5rem .35rem calc(.45rem + env(safe-area-inset-bottom));
+          background: rgba(42, 30, 23, .97);
+          border-top: 1px solid rgba(197, 160, 89, .35);
+          box-shadow: 0 -8px 24px rgba(0, 0, 0, .22);
+          -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(16px);
+        }
+        .mobile-bottom-link {
+          min-width: 0;
+          min-height: 3.3rem;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: .15rem;
+          padding: .35rem .1rem;
+          border-radius: .75rem;
+          color: rgba(245, 235, 224, .7);
+          font-size: .6rem;
+          font-weight: 700;
+          line-height: .8rem;
+          text-align: center;
+          text-decoration: none;
+        }
+        .mobile-bottom-link .material-symbols-outlined { font-size: 1.25rem; }
+        .mobile-bottom-link.is-active {
+          color: #2A1E17;
+          background: #C5A059;
+          box-shadow: 0 4px 12px rgba(0,0,0,.18);
+        }
+
+        /* Real data tables become readable cards instead of forcing horizontal scrolling. */
+        .mobile-table-shell { overflow: visible !important; }
+        table.mobile-card-table,
+        table.mobile-card-table tbody,
+        table.mobile-card-table tr,
+        table.mobile-card-table td { display: block; width: 100%; }
+        table.mobile-card-table thead { display: none; }
+        table.mobile-card-table tbody {
+          padding: .75rem;
+          background: transparent !important;
+        }
+        table.mobile-card-table tbody tr {
+          margin-bottom: .85rem;
+          overflow: hidden;
+          border: 1px solid rgba(59, 36, 24, .14);
+          border-radius: 1rem;
+          background: #fff;
+          box-shadow: 0 5px 14px rgba(42, 30, 23, .08);
+        }
+        table.mobile-card-table tbody tr:last-child { margin-bottom: 0; }
+        table.mobile-card-table tbody td {
+          display: grid;
+          grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+          align-items: center;
+          gap: .75rem;
+          padding: .75rem 1rem !important;
+          border-bottom: 1px solid rgba(59, 36, 24, .09);
+          text-align: left !important;
+          white-space: normal !important;
+          overflow-wrap: anywhere;
+        }
+        table.mobile-card-table tbody td::before {
+          content: attr(data-label);
+          color: #83501B;
+          font-size: .625rem;
+          font-weight: 800;
+          line-height: .85rem;
+          letter-spacing: .05em;
+          text-transform: uppercase;
+        }
+        table.mobile-card-table tbody td:last-child { border-bottom: 0; }
+        table.mobile-card-table tbody td[colspan] {
+          display: block;
+          padding: 1.5rem 1rem !important;
+          text-align: center !important;
+        }
+        table.mobile-card-table tbody td[colspan]::before { display: none; }
+        table.mobile-card-table tbody td > .flex { min-width: 0; }
+        table.mobile-card-table tbody td:last-child > div {
+          justify-content: flex-start !important;
+          flex-wrap: wrap;
+        }
+
+        /* Controls, cards, calendars and dialogs. */
+        .glass-card { max-width: 100%; }
+        #calendarGrid { gap: .3rem !important; }
+        #calendarGrid > div { min-width: 0; }
+        #calendarGrid .h-16 { height: 3.25rem !important; }
+        [id*="modal" i].fixed.inset-0,
+        #modalOverlay.fixed.inset-0 { padding: .75rem !important; }
+        [id*="modal" i].fixed.inset-0 > .glass-card,
+        #modalOverlay.fixed.inset-0 > .glass-card {
+          max-height: calc(100dvh - 1.5rem);
+          overflow-y: auto;
+        }
+        [id*="modal" i] .grid.grid-cols-2,
+        #modalOverlay .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr) !important; }
+        [id*="modal" i] .col-span-2,
+        #modalOverlay .col-span-2 { grid-column: auto !important; }
+        [id*="modal" i] .p-6,
+        #modalOverlay .p-6 { padding: 1rem !important; }
+        [id*="modal" i] .p-8,
+        #modalOverlay .p-8 { padding: 1rem !important; }
+        #toast {
+          bottom: 5.75rem !important;
+          width: calc(100% - 2rem);
+          max-width: 28rem;
+        }
+        #toast > div {
+          width: 100%;
+          justify-content: center;
+          border-radius: 1rem !important;
+          padding-left: 1rem !important;
+          padding-right: 1rem !important;
+          text-align: center;
+        }
+      }
+
+      @media (max-width: 380px) {
+        #content-container header button[title*="Configuración"] { display: none !important; }
+        #content-container header .w-10.h-10 { width: 2.25rem !important; height: 2.25rem !important; }
+        .mobile-bottom-link { font-size: .54rem; }
+        .mobile-bottom-link .material-symbols-outlined { font-size: 1.15rem; }
+        table.mobile-card-table tbody td {
+          grid-template-columns: 1fr;
+          gap: .25rem;
+        }
+      }
+</style>
+</head>
+<body class="flex flex-col min-h-screen">
+<!-- SKELETON LOADING CONTAINER -->
+<div class="w-full min-h-screen flex flex-col" id="skeleton-container">
+<!-- Sidebar Skeleton -->
+<aside class="fixed left-0 top-0 h-full w-[280px] z-50 transform -translate-x-full md:translate-x-0 bg-[#2A1E17] border-r border-[#3B2418]/40 shadow-2xl flex flex-col py-6 px-4 gap-6">
+<div class="px-2 flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl shimmer"></div>
+<div class="flex flex-col gap-1.5 flex-1">
+<div class="h-4 w-24 rounded shimmer"></div>
+<div class="h-2 w-16 rounded shimmer opacity-60"></div>
+</div>
+</div>
+<div class="space-y-3 mt-4">
+<div class="h-10 w-full rounded-xl shimmer"></div>
+<div class="h-10 w-full rounded-xl shimmer"></div>
+<div class="h-10 w-full rounded-xl shimmer"></div>
+<div class="h-10 w-full rounded-xl shimmer"></div>
+<div class="h-10 w-full rounded-xl shimmer"></div>
+</div>
+<div class="mt-auto pt-4 border-t border-white/5">
+<div class="h-10 w-full rounded-xl shimmer"></div>
+</div>
+</aside>
+<!-- Header Skeleton -->
+<header class="fixed top-0 right-0 w-full md:w-[calc(100%-280px)] z-40 bg-[#F5EBE0]/85 backdrop-blur-xl border-b border-[#3B2418]/15 shadow-md flex justify-between items-center px-6 md:px-10 h-20">
+<div class="flex items-center gap-4 flex-1">
+<div class="w-8 h-8 rounded-full shimmer md:hidden"></div>
+<div class="h-6 w-32 rounded shimmer"></div>
+</div>
+<div class="flex items-center gap-6">
+<div class="w-8 h-8 rounded-full shimmer"></div>
+<div class="w-8 h-8 rounded-full shimmer"></div>
+<div class="w-10 h-10 rounded-full shimmer"></div>
+</div>
+</header>
+<!-- Main Content Skeleton -->
+<main class="flex-grow main-content-offset pt-28 pb-12 px-6 md:px-10 space-y-6">
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div class="space-y-2">
+<div class="h-8 w-64 rounded-xl shimmer"></div>
+<div class="h-4 w-96 rounded shimmer"></div>
+</div>
+<div class="h-10 w-44 rounded-xl shimmer"></div>
+</section>
+<!-- Stats cards skeleton -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+<div class="glass-card p-6 flex justify-between items-center">
+<div class="space-y-2">
+<div class="h-3 w-20 rounded shimmer"></div>
+<div class="h-8 w-16 rounded shimmer"></div>
+</div>
+<div class="w-12 h-12 rounded-2xl shimmer"></div>
+</div>
+<div class="glass-card p-6 flex justify-between items-center">
+<div class="space-y-2">
+<div class="h-3 w-20 rounded shimmer"></div>
+<div class="h-8 w-16 rounded shimmer"></div>
+</div>
+<div class="w-12 h-12 rounded-2xl shimmer"></div>
+</div>
+<div class="glass-card p-6 flex justify-between items-center">
+<div class="space-y-2">
+<div class="h-3 w-20 rounded shimmer"></div>
+<div class="h-8 w-16 rounded shimmer"></div>
+</div>
+<div class="w-12 h-12 rounded-2xl shimmer"></div>
+</div>
+<div class="glass-card p-6 flex justify-between items-center">
+<div class="space-y-2">
+<div class="h-3 w-20 rounded shimmer"></div>
+<div class="h-8 w-16 rounded shimmer"></div>
+</div>
+<div class="w-12 h-12 rounded-2xl shimmer"></div>
+</div>
+</section>
+<!-- Filters skeleton -->
+<div class="glass-card p-4 flex flex-wrap gap-4 items-center justify-between">
+<div class="flex flex-wrap items-center gap-6">
+<div class="h-10 w-64 rounded-full shimmer"></div>
+<div class="h-8 w-32 rounded-xl shimmer"></div>
+<div class="h-8 w-32 rounded-xl shimmer"></div>
+</div>
+<div class="h-8 w-44 rounded-xl shimmer"></div>
+</div>
+<!-- Table skeleton with 8 rows -->
+<div class="glass-card overflow-hidden shadow-xl">
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-[#F5EBE0] border-b border-[#3B2418]/15">
+<tr>
+<th class="px-6 py-4"><div class="h-4 w-32 rounded bg-[#E6D5C3]"></div></th>
+<th class="px-6 py-4"><div class="h-4 w-24 rounded bg-[#E6D5C3]"></div></th>
+<th class="px-6 py-4"><div class="h-4 w-20 rounded bg-[#E6D5C3]"></div></th>
+<th class="px-6 py-4"><div class="h-4 w-28 rounded bg-[#E6D5C3]"></div></th>
+<th class="px-6 py-4"><div class="h-4 w-24 rounded bg-[#E6D5C3]"></div></th>
+<th class="px-6 py-4 text-right"><div class="h-4 w-32 rounded bg-[#E6D5C3] ml-auto"></div></th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#3B2418]/10 bg-white">
+<!-- 8 simulated rows -->
+<tr>
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-36 rounded shimmer"></div>
+<div class="h-3 w-24 rounded shimmer"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-24 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+<tr>
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-36 rounded shimmer"></div>
+<div class="h-3 w-24 rounded shimmer"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-24 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+<tr>
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-36 rounded shimmer"></div>
+<div class="h-3 w-24 rounded shimmer"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-24 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+<tr>
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-36 rounded shimmer"></div>
+<div class="h-3 w-24 rounded shimmer"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-24 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+<tr>
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-36 rounded shimmer"></div>
+<div class="h-3 w-24 rounded shimmer"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-24 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+<tr>
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-36 rounded shimmer"></div>
+<div class="h-3 w-24 rounded shimmer"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-24 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+<tr>
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-36 rounded shimmer"></div>
+<div class="h-3 w-24 rounded shimmer"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-24 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+<tr>
+<td class="px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-36 rounded shimmer"></div>
+<div class="h-3 w-24 rounded shimmer"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-24 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-24 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<!-- Footer Skeleton -->
+<footer class="main-content-offset mt-auto bg-black/40 py-6 px-6 md:px-10 flex justify-between items-center">
+<div class="h-4 w-64 rounded shimmer"></div>
+<div class="h-4 w-32 rounded shimmer"></div>
+</footer>
+</div>
+<!-- REAL CONTENT CONTAINER -->
+<div class="w-full min-h-screen flex flex-col opacity-0 translate-y-2 transition-all duration-300 pointer-events-none" id="content-container">
+<!-- NavigationDrawer / Sidebar -->
+<aside class="fixed left-0 top-0 h-full w-[280px] z-50 transform -translate-x-full md:translate-x-0 sidebar-transition bg-[#2A1E17] border-r border-[#3B2418]/40 shadow-2xl flex flex-col py-6 text-[#F5EBE0]" id="sidebar">
+<button aria-label="Cerrar menú principal" class="mobile-sidebar-close" onclick="toggleSidebar(false)" type="button">
+<span class="material-symbols-outlined">close</span>
+</button>
+<!-- Sidebar Header -->
+<div class="px-6 mb-8 flex flex-col items-start gap-1">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-[#C5A059] rounded-xl flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[#3B2418] font-bold">shield</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-lg font-bold text-[#F5EBE0] tracking-tight leading-tight">SafeDefense</span>
+<span class="text-[9px] uppercase tracking-[0.2em] text-[#C5A059] font-bold">Panel Admin</span>
+</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex-1 space-y-1.5 overflow-y-auto px-4">
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="dashboard.html" id="nav-dashboard">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-medium text-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl bg-[#C5A059] text-[#3B2418] font-bold shadow-lg" href="usuarios.html" id="nav-usuarios">
+<span class="material-symbols-outlined">group</span>
+<span class="font-medium text-sm">Usuarios</span>
+</a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="catalogo-regulado.html" id="nav-catalogo-regulado">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-medium text-sm">Catálogo regulado</span>
+</a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="citas.html" id="nav-citas">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-medium text-sm">Citas</span>
+</a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="recordatorios.html" id="nav-recordatorios">
+<span class="material-symbols-outlined">alarm</span>
+<span class="font-medium text-sm">Recordatorios</span>
+</a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="perfil.html" id="nav-perfil">
+<span class="material-symbols-outlined">person</span>
+<span class="font-medium text-sm">Perfil</span>
+</a>
+</nav>
+
+
+</aside>
+<!-- Overlay for mobile sidebar -->
+<div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 hidden" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+<!-- TopAppBar / Header -->
+<header class="fixed top-0 right-0 w-full md:w-[calc(100%-280px)] z-40 bg-[#F5EBE0]/85 backdrop-blur-xl border-b border-[#3B2418]/15 shadow-md flex justify-between items-center px-6 md:px-10 h-20 text-[#3B2418]">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-[#3B2418] p-2 hover:bg-[#3B2418]/5 rounded-full transition-all focus:outline-none" onclick="toggleSidebar()">
+<span class="material-symbols-outlined text-2xl">menu</span>
+</button>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#83501B] text-2xl font-bold">shield</span>
+<h1 class="font-headline-lg text-lg md:text-xl font-bold text-[#3B2418] tracking-tight">SafeDefense</h1>
+</div>
+</div>
+<div class="flex items-center gap-3 md:gap-6">
+<!-- Notifications/Reminders Bell -->
+<button class="relative p-2 rounded-full hover:bg-[#3B2418]/5 transition-all text-[#83501B] active:scale-90" onclick="window.location.href='recordatorios.html'" title="Ver Recordatorios">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-[#ba1a1a] rounded-full"></span>
+</button>
+<!-- Settings Icon -->
+<button class="p-2 rounded-full hover:bg-[#3B2418]/5 transition-all text-[#83501B] active:scale-90" onclick="window.location.href='perfil.html'" title="Configuración de Perfil">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<!-- Admin Profile Info -->
+<div class="flex items-center gap-3 pl-4 border-l border-[#3B2418]/15">
+<div class="text-right hidden sm:block">
+<p class="text-sm font-bold text-[#3B2418] leading-none">Juan Pérez</p>
+<p class="text-[10px] uppercase font-bold text-[#83501B] mt-1 font-semibold">Administrador</p>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-[#C5A059] cursor-pointer overflow-hidden transition-all hover:scale-105" onclick="window.location.href='perfil.html'">
+<img alt="Juan Pérez avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEoXvTP65uQ9R-7cS1w03VV31zSlxUA2c8D5NXZU6aRzh5wrz2YeT2XS9QEzLKYXFUiGIOC1slucfe2I5MU7B30Sty4alwStCnNtpTI3KJ4hDvhheCHkScaQ4jTidH7DhHh4XwqVNWJzzmBVjWUgSVFvg9G37ld2w8rbozcY6OuBK6pVb95jqLx5hWtUlxjkFXHvLHUitubJk83GtsbrqeUl4TO0cx-y4l_icbKCrsqgVayYMJ77d9h56OZSrEyM5CUgTq6Ns_oA"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-grow main-content-offset pt-28 pb-12 px-6 md:px-10">
+<!-- Title section -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+<div>
+<h1 class="text-2xl lg:text-3xl font-extrabold text-white drop-shadow-md">Gestión de Usuarios</h1>
+<p class="text-[#F5EBE0] opacity-90 mt-1">Supervisión de cuentas de usuario y referencias documentarias declaradas. SafeDefense no emite ni modifica licencias oficiales.</p>
+</div>
+<div>
+<button class="bg-[#83501B] hover:bg-[#3B2418] text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md transition-all flex items-center justify-center gap-2 active:scale-95" onclick="openNewUserModal()">
+<span class="material-symbols-outlined text-sm">person_add</span> Registrar Usuario
+                    </button>
+</div>
+</section>
+<!-- KPI Grid -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+<div class="glass-card p-6 flex items-start justify-between">
+<div>
+<p class="text-xs font-bold text-[#51443a] uppercase tracking-wider">Usuarios registrados</p>
+<h3 class="text-3xl font-extrabold text-[#3B2418] mt-3" id="kpi-users-total">0</h3>
+</div>
+<div class="w-12 h-12 bg-[#83501B]/10 text-[#83501B] rounded-2xl flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-2xl">folder_shared</span>
+</div>
+</div>
+<div class="glass-card p-6 flex items-start justify-between">
+<div>
+<p class="text-xs font-bold text-[#51443a] uppercase tracking-wider">Referencias vigentes</p>
+<h3 class="text-3xl font-extrabold text-[#3B2418] mt-3" id="kpi-users-valid">0</h3>
+</div>
+<div class="w-12 h-12 bg-[#C5A059]/10 text-[#83501B] rounded-2xl flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-2xl">verified</span>
+</div>
+</div>
+<div class="glass-card p-6 flex items-start justify-between">
+<div>
+<p class="text-xs font-bold text-[#51443a] uppercase tracking-wider">Referencias por revisar</p>
+<h3 class="text-3xl font-extrabold text-amber-600 mt-3" id="kpi-users-soon">0</h3>
+</div>
+<div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-2xl">hourglass_empty</span>
+</div>
+</div>
+<div class="glass-card p-6 flex items-start justify-between">
+<div>
+<p class="text-xs font-bold text-[#51443a] uppercase tracking-wider">Referencias vencidas</p>
+<h3 class="text-3xl font-extrabold text-error mt-3" id="kpi-users-expired">0</h3>
+</div>
+<div class="w-12 h-12 bg-error-container text-[#ba1a1a] rounded-2xl flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-2xl">dangerous</span>
+</div>
+</div>
+</section>
+<!-- Filters & Table Section -->
+<div class="space-y-6">
+<!-- Filter Bar -->
+<div class="glass-card p-4 flex flex-wrap gap-4 items-center justify-between">
+<div class="flex flex-wrap items-center gap-6">
+<div class="flex items-center bg-black/5 px-4 py-2 rounded-full border border-white/20 shadow-inner">
+<span class="material-symbols-outlined text-[#51443a]/50 text-sm mr-2">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm placeholder:text-[#51443a]/50 w-48 md:w-64 p-0" id="table-search" placeholder="Buscar por DNI, Nombre..." type="text"/>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-[10px] font-bold text-[#51443a] uppercase tracking-widest">Tipo de referencia:</label>
+<select class="bg-black/5 border-none text-xs font-bold rounded-xl px-4 py-2 focus:ring-[#83501B] cursor-pointer text-primary" id="filter-type">
+<option value="Todos">Todos</option>
+<option value="Uso civil regulado">Uso civil regulado</option>
+<option value="Uso deportivo regulado">Uso deportivo regulado</option>
+</select>
+</div>
+<div class="flex items-center gap-2">
+<label class="text-[10px] font-bold text-[#51443a] uppercase tracking-widest">Estado:</label>
+<select class="bg-black/5 border-none text-xs font-bold rounded-xl px-4 py-2 focus:ring-[#83501B] cursor-pointer text-primary" id="filter-status">
+<option value="Todos">Todos</option>
+<option value="Vigente">Vigente</option>
+<option value="Próxima a vencer">Próxima a vencer</option>
+<option value="Vencida">Vencida</option>
+</select>
+</div>
+</div>
+<div>
+<button class="bg-[#83501B]/10 text-[#83501B] hover:bg-[#83501B]/20 text-xs font-bold px-4 py-2 rounded-xl transition-all flex items-center gap-2" onclick="simulateExport()">
+<span class="material-symbols-outlined text-sm">download</span> Descargar Reporte CSV
+                        </button>
+</div>
+</div>
+<!-- Table Card -->
+<div class="glass-card overflow-hidden shadow-xl">
+<div class="overflow-x-auto mobile-table-shell">
+<table class="w-full text-left mobile-card-table" id="users-table">
+<thead class="bg-[#F5EBE0] border-b border-[#3B2418]/15">
+<tr class="text-[#3B2418]">
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider">Titular / DNI / Correo</th>
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider">Código referencial</th>
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider">Tipo</th>
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider">Estado referencial</th>
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider">Fecha de revisión</th>
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider text-right">Acciones Administrativas</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#3B2418]/10 bg-white" id="users-table-body">
+<!-- Injected by JS -->
+</tbody>
+</table>
+</div>
+<!-- Pagination info -->
+<div class="px-6 py-4 flex items-center justify-between bg-[#F5EBE0]/30 border-t border-[#3B2418]/10 text-xs text-[#51443a]">
+<span>Mostrando <span class="font-bold text-[#3B2418]" id="count-visible">3</span> de <span class="font-bold text-[#3B2418]">3</span> registros</span>
+<span class="italic">SafeDefense · Registros informativos</span>
+</div>
+</div>
+<!-- Technical Disclaimer -->
+<div class="glass-card p-5 border-l-4 border-[#83501B]">
+<div class="flex gap-4 items-start">
+<span class="material-symbols-outlined text-[#83501B] mt-0.5">info</span>
+<div>
+<p class="text-xs font-bold text-[#3B2418] uppercase tracking-wider mb-1">Alcance institucional de SafeDefense</p>
+<p class="text-xs text-[#51443a] leading-relaxed">
+                                Esta sección administra datos de cuenta y referencias documentarias declaradas. SafeDefense no emite, aprueba, suspende ni anula licencias. La validez legal corresponde exclusivamente a los canales oficiales.
+                            </p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="main-content-offset mt-auto bg-black/40 border-t border-white/5 py-6 px-6 md:px-10 text-white/70">
+<div class="flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
+<span>© 2026 SafeDefense. Plataforma institucional de orientación y gestión informativa.</span>
+<div class="flex gap-6 font-semibold">
+<a class="text-[#C5A059] hover:underline" href="#">v2.4.0 Stable</a>
+<a class="hover:text-white transition-colors" href="#">Soporte Técnico</a>
+<a class="hover:text-white transition-colors" href="#">Privacidad</a>
+</div>
+</div>
+</footer>
+<!-- Navegación fija para móviles -->
+<nav aria-label="Navegación móvil" id="mobile-bottom-nav">
+<a class="mobile-bottom-link" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span><span>Dashboard</span></a>
+<a aria-current="page" class="mobile-bottom-link is-active" href="usuarios.html"><span class="material-symbols-outlined">group</span><span>Usuarios</span></a>
+<a class="mobile-bottom-link" href="citas.html"><span class="material-symbols-outlined">calendar_today</span><span>Citas</span></a>
+<a class="mobile-bottom-link" href="recordatorios.html"><span class="material-symbols-outlined">notifications</span><span>Recordatorios</span></a>
+<a class="mobile-bottom-link" href="catalogo-regulado.html"><span class="material-symbols-outlined">inventory_2</span><span>Catálogo</span></a>
+</nav>
+</div>
+<!-- MODAL 1: VER INFORMACIÓN (READ-ONLY) -->
+<div aria-hidden="true" aria-modal="true" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" id="view-info-modal" role="dialog">
+<div class="glass-card w-full max-w-2xl overflow-hidden shadow-2xl modal-enter">
+<div class="p-6 border-b border-[#3B2418]/15 flex justify-between items-center bg-[#F5EBE0]/55">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#83501B]">visibility</span>
+<h3 class="text-lg font-bold text-[#3B2418]">Ficha de Información del Usuario</h3>
+</div>
+<button class="p-2 rounded-full hover:bg-[#3B2418]/5 text-[#3B2418] active:scale-90" onclick="closeModal('view-info-modal')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-6 space-y-6 text-sm text-[#51443a]">
+<div class="flex flex-col sm:flex-row items-center gap-6 pb-4 border-b border-[#3B2418]/10">
+<div class="w-16 h-16 rounded-full bg-[#83501B]/20 text-[#3B2418] flex items-center justify-center font-extrabold text-2xl" id="view-avatar">
+                        JD
+                    </div>
+<div class="text-center sm:text-left">
+<h4 class="text-xl font-bold text-[#3B2418]" id="view-name">Juan Doe</h4>
+<p class="text-xs text-[#83501B] font-semibold uppercase tracking-wider" id="view-role">Uso Deportivo</p>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<p class="text-[10px] font-bold uppercase tracking-wider opacity-60">DNI</p>
+<p class="font-bold text-[#3B2418]" id="view-dni">12.345.678-9</p>
+</div>
+<div>
+<p class="text-[10px] font-bold uppercase tracking-wider opacity-60">Correo Electrónico</p>
+<p class="font-bold text-[#3B2418]" id="view-email">correo@usuario.com</p>
+</div>
+<div>
+<p class="text-[10px] font-bold uppercase tracking-wider opacity-60">Teléfono</p>
+<p class="font-bold text-[#3B2418]" id="view-phone">+51 999 999 999</p>
+</div>
+<div>
+<p class="text-[10px] font-bold uppercase tracking-wider opacity-60">Dirección Habitual</p>
+<p class="font-bold text-[#3B2418]" id="view-address">Calle Falsa 123</p>
+</div>
+</div>
+<div class="p-4 rounded-2xl bg-[#3B2418]/5 border border-[#3B2418]/15 space-y-3">
+<h5 class="font-bold text-[#3B2418] flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">badge</span> Referencia documentaria declarada
+                    </h5>
+<div class="grid grid-cols-2 gap-4 text-xs">
+<div>
+<p class="opacity-60 font-medium">Código referencial</p>
+<p class="font-mono font-bold" id="view-license-num">LUC-123456</p>
+</div>
+<div>
+<p class="opacity-60 font-medium">Estado actual</p>
+<p class="font-bold" id="view-license-status">VIGENTE</p>
+</div>
+<div>
+<p class="opacity-60 font-medium">Fecha de revisión o vigencia</p>
+<p class="font-bold" id="view-license-expiry">12 Nov 2026</p>
+</div>
+</div>
+</div>
+</div>
+<div class="p-6 border-t border-[#3B2418]/15 flex justify-end">
+<button class="bg-[#83501B] hover:bg-[#3B2418] text-white px-6 py-2.5 rounded-xl text-sm font-bold active:scale-95" onclick="closeModal('view-info-modal')">Cerrar</button>
+</div>
+</div>
+</div>
+<!-- MODAL 2: EDITAR DATOS ADMINISTRATIVOS -->
+<div aria-hidden="true" aria-modal="true" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" id="edit-data-modal" role="dialog">
+<div class="glass-card w-full max-w-xl overflow-hidden shadow-2xl modal-enter">
+<div class="p-6 border-b border-[#3B2418]/15 flex justify-between items-center bg-[#F5EBE0]/55">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#83501B]">edit_note</span>
+<h3 class="text-lg font-bold text-[#3B2418]">Editar Datos Administrativos</h3>
+</div>
+<button class="p-2 rounded-full hover:bg-[#3B2418]/5 text-[#3B2418] active:scale-90" onclick="closeModal('edit-data-modal')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<form onsubmit="handleEditSubmit(event)">
+<input id="edit-user-index" type="hidden"/>
+<div class="p-6 space-y-4 text-sm text-[#51443a]">
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">Nombre Completo</label>
+<input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="edit-form-name" required="" type="text"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">Correo</label>
+<input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="edit-form-email" required="" type="email"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">Teléfono</label>
+<input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="edit-form-phone" required="" type="text"/>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">Dirección</label>
+<input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="edit-form-address" required="" type="text"/>
+</div>
+<div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
+<p class="text-[9px] font-bold text-amber-800 uppercase tracking-widest mb-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">lock</span> Información oficial no modificable
+                        </p>
+<p class="text-[11px] text-amber-900/70 leading-tight">La referencia declarada se muestra solo con fines informativos. Cualquier cambio de validez oficial debe verificarse en la entidad competente.</p>
+</div>
+</div>
+<div class="p-6 border-t border-[#3B2418]/15 flex justify-end gap-3">
+<button class="px-6 py-2.5 rounded-xl bg-[#3B2418]/5 hover:bg-[#3B2418]/10 text-[#3B2418] font-bold" onclick="closeModal('edit-data-modal')" type="button">Cancelar</button>
+<button class="bg-[#83501B] hover:bg-[#3B2418] text-white px-6 py-2.5 rounded-xl text-sm font-bold active:scale-95" type="submit">Guardar Cambios</button>
+</div>
+</form>
+</div>
+</div>
+<!-- MODAL 3: VER HISTORIAL -->
+<div aria-hidden="true" aria-modal="true" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" id="view-history-modal" role="dialog">
+<div class="glass-card w-full max-w-xl overflow-hidden shadow-2xl modal-enter">
+<div class="p-6 border-b border-[#3B2418]/15 flex justify-between items-center bg-[#F5EBE0]/55">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#83501B]">history</span>
+<h3 class="text-lg font-bold text-[#3B2418]">Historial de Logs de Auditoría</h3>
+</div>
+<button class="p-2 rounded-full hover:bg-[#3B2418]/5 text-[#3B2418] active:scale-90" onclick="closeModal('view-history-modal')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-6 space-y-4 max-h-[60vh] overflow-y-auto custom-scrollbar text-sm text-[#51443a]">
+<p class="text-xs text-[#83501B] font-bold uppercase tracking-wider" id="history-subtitle">Usuario: Elena Rodriguez</p>
+<div class="relative pl-6 before:content-[''] before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-[#83501B]/20 space-y-6" id="history-timeline-content">
+<!-- Dynamic timeline logs -->
+</div>
+</div>
+<div class="p-6 border-t border-[#3B2418]/15 flex justify-end">
+<button class="bg-[#83501B] hover:bg-[#3B2418] text-white px-6 py-2.5 rounded-xl text-sm font-bold active:scale-95" onclick="closeModal('view-history-modal')">Cerrar</button>
+</div>
+</div>
+</div>
+<!-- MODAL 4: VER CITAS PSICOLÓGICAS -->
+<div aria-hidden="true" aria-modal="true" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" id="view-appointments-modal" role="dialog">
+<div class="glass-card w-full max-w-xl overflow-hidden shadow-2xl modal-enter">
+<div class="p-6 border-b border-[#3B2418]/15 flex justify-between items-center bg-[#F5EBE0]/55">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#83501B]">psychology</span>
+<h3 class="text-lg font-bold text-[#3B2418]">Historial de Citas Psicológicas</h3>
+</div>
+<button class="p-2 rounded-full hover:bg-[#3B2418]/5 text-[#3B2418] active:scale-90" onclick="closeModal('view-appointments-modal')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-6 space-y-4 text-sm text-[#51443a]">
+<p class="text-xs text-[#83501B] font-bold uppercase tracking-wider" id="app-user-subtitle">Usuario: Elena Rodriguez</p>
+<div class="space-y-4" id="appointments-list-content">
+<!-- Dynamic appointments -->
+</div>
+</div>
+<div class="p-6 border-t border-[#3B2418]/15 flex justify-end">
+<button class="bg-[#83501B] hover:bg-[#3B2418] text-white px-6 py-2.5 rounded-xl text-sm font-bold active:scale-95" onclick="closeModal('view-appointments-modal')">Cerrar</button>
+</div>
+</div>
+</div>
+<!-- MODAL 5: NUEVO USUARIO -->
+<div aria-hidden="true" aria-modal="true" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" id="new-user-modal" role="dialog">
+<div class="glass-card w-full max-w-xl overflow-hidden shadow-2xl modal-enter">
+<div class="p-6 border-b border-[#3B2418]/15 flex justify-between items-center bg-[#F5EBE0]/55">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#83501B]">person_add</span>
+<h3 class="text-lg font-bold text-[#3B2418]">Registrar Nuevo Usuario</h3>
+</div>
+<button class="p-2 rounded-full hover:bg-[#3B2418]/5 text-[#3B2418] active:scale-90" onclick="closeModal('new-user-modal')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<form onsubmit="handleNewUserSubmit(event)">
+<div class="p-6 space-y-4 text-sm text-[#51443a]">
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">Nombre Completo</label>
+<input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="new-form-name" placeholder="Elena Rodriguez" required="" type="text"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">DNI</label>
+<input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="new-form-dni" placeholder="74859621" required="" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">Correo</label>
+<input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="new-form-email" placeholder="elena.rod@correo.com" required="" type="email"/>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">Teléfono</label>
+<input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="new-form-phone" placeholder="+51 987 654 321" required="" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">Tipo de referencia</label>
+<select class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="new-form-lic-type" required="">
+<option value="Uso civil regulado">Uso civil regulado</option>
+<option value="Uso deportivo regulado">Uso deportivo regulado</option>
+</select>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">Código referencial</label>
+<input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="new-form-lic-num" placeholder="REF-SD-001" required="" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">Fecha de revisión o vigencia</label>
+<input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="new-form-lic-exp" required="" type="date"/>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-bold text-xs uppercase tracking-wider">Dirección</label>
+<input class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-3 focus:ring-2 focus:ring-[#83501B] text-primary" id="new-form-address" placeholder="Av. Grau 450, Talara" required="" type="text"/>
+</div>
+</div>
+<div class="p-6 border-t border-[#3B2418]/15 flex justify-end gap-3">
+<button class="px-6 py-2.5 rounded-xl bg-[#3B2418]/5 hover:bg-[#3B2418]/10 text-[#3B2418] font-bold" onclick="closeModal('new-user-modal')" type="button">Cancelar</button>
+<button class="bg-[#83501B] hover:bg-[#3B2418] text-white px-6 py-2.5 rounded-xl text-sm font-bold active:scale-95" type="submit">Guardar Usuario</button>
+</div>
+</form>
+</div>
+</div>
+
+
+<!-- Toast Notification -->
+<div class="fixed bottom-10 left-1/2 -translate-x-1/2 z-[110] transform translate-y-20 transition-all duration-300 opacity-0 pointer-events-none" id="toast">
+<div class="bg-[#3B2418] text-[#FDFBF7] px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 border border-[#C5A059]">
+<span class="material-symbols-outlined text-sm text-[#C5A059]" id="toast-icon">check_circle</span>
+<span class="font-bold text-sm" id="toast-message">Mensaje de notificación</span>
+</div>
+</div>
+<script>
+        // Simulate load transition
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const skeleton = document.getElementById('skeleton-container');
+                const content = document.getElementById('content-container');
+                if (skeleton && content) {
+                    skeleton.classList.add('transition-opacity', 'duration-300', 'opacity-0');
+                    setTimeout(() => {
+                        skeleton.classList.add('hidden');
+                        content.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+                        content.classList.add('transition-all', 'duration-300', 'opacity-100', 'translate-y-0');
+                    }, 300);
+                }
+            }, 700);
+        });
+
+        // Users Data State
+        const USERS_STORAGE_KEY = 'safedefense_users_v2';
+        const seedUsers = [
+            {
+                name: "Elena Rodríguez", dni: "74859621", email: "elena.rodriguez@correo.pe", phone: "+51 987 654 321", address: "Talara, Piura",
+                licenseNum: "REF-SD-001", licenseType: "Uso civil regulado", licenseExpiry: "2026-11-15",
+                history: [
+                    { date: "08 Jul 2026 10:15", text: "Datos administrativos actualizados." },
+                    { date: "02 Jul 2026 09:30", text: "Referencia documentaria vinculada para consulta." },
+                    { date: "24 Jun 2026 14:00", text: "Evaluación registrada y derivada al profesional responsable." }
+                ],
+                appointments: [
+                    { date: "24 Jun 2026", time: "14:00", professional: "Psic. Ana Torres", status: "Finalizada", notes: "Informe registrado. La validación oficial corresponde a la entidad competente." }
+                ]
+            },
+            {
+                name: "Marco Silva", dni: "73641258", email: "marco.silva@correo.pe", phone: "+51 976 443 209", address: "Pariñas, Talara",
+                licenseNum: "REF-SD-002", licenseType: "Uso deportivo regulado", licenseExpiry: "2026-07-28",
+                history: [
+                    { date: "15 Jul 2026 16:45", text: "Recordatorio informativo de revisión enviado." },
+                    { date: "10 Jul 2026 11:15", text: "Dirección administrativa actualizada." }
+                ],
+                appointments: [
+                    { date: "18 Jul 2026", time: "10:30", professional: "Psic. Luis Ramírez", status: "Programada", notes: "Cita informativa pendiente de atención." }
+                ]
+            },
+            {
+                name: "Lucía Fernández", dni: "70482913", email: "lucia.fernandez@correo.pe", phone: "+51 912 834 099", address: "Talara Alta, Piura",
+                licenseNum: "REF-SD-003", licenseType: "Uso civil regulado", licenseExpiry: "2026-05-10",
+                history: [{ date: "10 May 2026 00:00", text: "La fecha de referencia registrada quedó vencida; se requiere verificación oficial." }],
+                appointments: []
+            }
+        ];
+        function loadUsers(){
+            try { const saved=JSON.parse(localStorage.getItem(USERS_STORAGE_KEY)); return Array.isArray(saved)&&saved.length?saved:structuredClone(seedUsers); }
+            catch(error){ return structuredClone(seedUsers); }
+        }
+        function saveUsers(){ localStorage.setItem(USERS_STORAGE_KEY,JSON.stringify(users)); }
+        function calculateReferenceStatus(value){
+            if(!value) return 'Sin fecha';
+            const today=new Date(); today.setHours(0,0,0,0);
+            const expiry=new Date(value+'T00:00:00');
+            const days=Math.ceil((expiry-today)/86400000);
+            if(days<0) return 'Vencida';
+            if(days<=30) return 'Próxima a vencer';
+            return 'Vigente';
+        }
+        function escapeHtml(value=''){return String(value).replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[char]));}
+        let users=loadUsers();
+
+        // Sidebar & general actions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            if (isOpen) {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            } else {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+// Open/Close Generic Modals
+        function openModal(id) {
+            const modal=document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.setAttribute('aria-hidden','false');
+            document.getElementById(id).classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            const modal=document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.setAttribute('aria-hidden','true');
+            document.getElementById(id).classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Toast System
+        function showToast(message, icon = "check_circle") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            document.getElementById('toast-icon').innerText = icon;
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        // Render Table
+        function renderTable() {
+            const tbody = document.getElementById('users-table-body');
+            tbody.innerHTML = '';
+
+            const searchVal = document.getElementById('table-search').value.toLowerCase();
+            const typeFilter = document.getElementById('filter-type').value;
+            const statusFilter = document.getElementById('filter-status').value;
+
+            let count = 0;
+
+            users.forEach((u, index) => {
+                u.licenseStatus = calculateReferenceStatus(u.licenseExpiry);
+                const matchesSearch = u.name.toLowerCase().includes(searchVal) || u.dni.toLowerCase().includes(searchVal) || u.licenseNum.toLowerCase().includes(searchVal);
+                const matchesType = typeFilter === 'Todos' || u.licenseType === typeFilter;
+                const matchesStatus = statusFilter === 'Todos' || u.licenseStatus === statusFilter;
+
+                if (matchesSearch && matchesType && matchesStatus) {
+                    count++;
+
+                    // Expiry text/styling
+                    const expiryDate = new Date(u.licenseExpiry);
+                    const formattedExpiry = expiryDate.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+                    
+                    let statusBadge = '';
+                    if (u.licenseStatus === 'Vigente') {
+                        statusBadge = `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800"><span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span>Vigente</span>`;
+                    } else if (u.licenseStatus === 'Próxima a vencer') {
+                        statusBadge = `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800"><span class="w-2 h-2 rounded-full bg-amber-500 mr-2"></span>Próxima a vencer</span>`;
+                    } else {
+                        statusBadge = `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800"><span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>Vencida</span>`;
+                    }
+
+                    // Avatar initials
+                    const initials = u.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-[#F5EBE0] transition-colors";
+                    tr.innerHTML = `
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[#83501B]/15 text-[#3B2418] flex items-center justify-center font-bold border border-white">${escapeHtml(initials)}</div>
+                                <div>
+                                    <p class="text-sm font-bold text-[#3B2418]">${escapeHtml(u.name)}</p>
+                                    <p class="text-[10px] text-[#51443a] font-mono">${escapeHtml(u.dni)}</p>
+                                    <p class="text-[10px] text-[#51443a] opacity-60">${escapeHtml(u.email)}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-xs font-mono font-bold text-[#51443a]">${escapeHtml(u.licenseNum)}</td>
+                        <td class="px-6 py-4 text-xs text-[#51443a] font-semibold">${escapeHtml(u.licenseType)}</td>
+                        <td class="px-6 py-4">${statusBadge}</td>
+                        <td class="px-6 py-4 text-xs font-bold ${u.licenseStatus === 'Vencida' ? 'text-red-700' : 'text-[#51443a]' }">${formattedExpiry}</td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex justify-end gap-2">
+                                <button class="w-8 h-8 flex items-center justify-center text-[#51443a] hover:text-[#83501B] hover:bg-[#83501B]/10 rounded-lg transition-all" onclick="viewInfo(${index})" title="Ver información">
+                                    <span class="material-symbols-outlined text-lg">visibility</span>
+                                </button>
+                                <button class="w-8 h-8 flex items-center justify-center text-[#51443a] hover:text-[#83501B] hover:bg-[#83501B]/10 rounded-lg transition-all" onclick="editData(${index})" title="Editar datos administrativos">
+                                    <span class="material-symbols-outlined text-lg">edit</span>
+                                </button>
+                                <button class="w-8 h-8 flex items-center justify-center text-[#51443a] hover:text-[#83501B] hover:bg-[#83501B]/10 rounded-lg transition-all" onclick="viewHistory(${index})" title="Ver historial de auditoría">
+                                    <span class="material-symbols-outlined text-lg">history</span>
+                                </button>
+                                <button class="w-8 h-8 flex items-center justify-center text-[#51443a] hover:text-[#83501B] hover:bg-[#83501B]/10 rounded-lg transition-all" onclick="viewAppointments(${index})" title="Ver citas psicológicas">
+                                    <span class="material-symbols-outlined text-lg">psychology</span>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            });
+
+            document.getElementById('count-visible').innerText = count;
+            const statuses=users.map(u=>calculateReferenceStatus(u.licenseExpiry));
+            document.getElementById('kpi-users-total').innerText=users.length;
+            document.getElementById('kpi-users-valid').innerText=statuses.filter(v=>v==='Vigente').length;
+            document.getElementById('kpi-users-soon').innerText=statuses.filter(v=>v==='Próxima a vencer').length;
+            document.getElementById('kpi-users-expired').innerText=statuses.filter(v=>v==='Vencida').length;
+        }
+
+        // Actions: Ver información
+        function viewInfo(index) {
+            const u = users[index];
+            const initials = u.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            
+            document.getElementById('view-avatar').innerText = initials;
+            document.getElementById('view-name').innerText = u.name;
+            document.getElementById('view-role').innerText = u.licenseType;
+            document.getElementById('view-dni').innerText = u.dni;
+            document.getElementById('view-email').innerText = u.email;
+            document.getElementById('view-phone').innerText = u.phone;
+            document.getElementById('view-address').innerText = u.address;
+            document.getElementById('view-license-num').innerText = u.licenseNum;
+            document.getElementById('view-license-status').innerText = u.licenseStatus.toUpperCase();
+            document.getElementById('view-license-expiry').innerText = new Date(u.licenseExpiry).toLocaleDateString('es-ES', { day: '2-digit', month: 'long', year: 'numeric' });
+
+            openModal('view-info-modal');
+        }
+
+        // Actions: Editar datos
+        function editData(index) {
+            const u = users[index];
+            document.getElementById('edit-user-index').value = index;
+            document.getElementById('edit-form-name').value = u.name;
+            document.getElementById('edit-form-email').value = u.email;
+            document.getElementById('edit-form-phone').value = u.phone;
+            document.getElementById('edit-form-address').value = u.address;
+
+            openModal('edit-data-modal');
+        }
+
+        function handleEditSubmit(e) {
+            e.preventDefault();
+            const index = document.getElementById('edit-user-index').value;
+            
+            users[index].name = document.getElementById('edit-form-name').value;
+            users[index].email = document.getElementById('edit-form-email').value;
+            users[index].phone = document.getElementById('edit-form-phone').value;
+            users[index].address = document.getElementById('edit-form-address').value;
+
+            // Log update activity
+            const now = new Date();
+            const timestamp = now.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }) + " " + now.toTimeString().substring(0, 5);
+            users[index].history.unshift({
+                date: timestamp,
+                text: "Datos administrativos actualizados por el Administrador."
+            });
+
+            saveUsers();
+            closeModal('edit-data-modal');
+            renderTable();
+            showToast("Información del usuario actualizada correctamente.");
+        }
+
+        // Actions: Ver historial
+        function viewHistory(index) {
+            const u = users[index];
+            document.getElementById('history-subtitle').innerText = `Usuario: ${u.name} (DNI: ${u.dni})`;
+            
+            const container = document.getElementById('history-timeline-content');
+            container.innerHTML = '';
+
+            if (u.history.length === 0) {
+                container.innerHTML = `<p class="italic text-xs text-[#51443a] opacity-70">No se registran eventos de auditoría para este usuario.</p>`;
+            } else {
+                u.history.forEach(log => {
+                    const item = document.createElement('div');
+                    item.className = "relative pl-6 last:pb-0";
+                    item.innerHTML = `
+                        <div class="absolute left-[-29px] top-1 w-4.5 h-4.5 bg-[#83501B] rounded-full border-4 border-white"></div>
+                        <p class="text-[10px] font-bold text-[#83501B]">${escapeHtml(log.date)}</p>
+                        <p class="text-xs text-[#3B2418] font-semibold mt-0.5">${escapeHtml(log.text)}</p>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+
+            openModal('view-history-modal');
+        }
+
+        // Actions: Ver citas psicológicas
+        function viewAppointments(index) {
+            const u = users[index];
+            document.getElementById('app-user-subtitle').innerText = `Usuario: ${u.name} (DNI: ${u.dni})`;
+            
+            const container = document.getElementById('appointments-list-content');
+            container.innerHTML = '';
+
+            if (u.appointments.length === 0) {
+                container.innerHTML = `
+                    <div class="p-4 bg-[#3B2418]/5 rounded-xl border border-[#3B2418]/10 text-center">
+                        <p class="italic text-xs text-[#51443a]">No se registran citas psicológicas registradas para este usuario.</p>
+                    </div>
+                `;
+            } else {
+                u.appointments.forEach(app => {
+                    container.innerHTML += `
+                        <div class="p-4 bg-[#F5EBE0]/40 rounded-xl border border-[#3B2418]/15 space-y-2">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-bold text-[#83501B]">${escapeHtml(app.date)} • ${escapeHtml(app.time)}</span>
+                                <span class="px-2 py-0.5 rounded bg-green-100 text-green-800 font-bold uppercase text-[9px]">${escapeHtml(app.status)}</span>
+                            </div>
+                            <p class="text-xs"><strong>Especialista:</strong> ${escapeHtml(app.professional)}</p>
+                            <p class="text-xs text-[#51443a]"><strong>Notas del informe:</strong> ${escapeHtml(app.notes)}</p>
+                        </div>
+                    `;
+                });
+            }
+
+            openModal('view-appointments-modal');
+        }
+
+        // Register New User Action
+        function openNewUserModal() {
+            document.getElementById('new-form-lic-exp').value = '';
+            openModal('new-user-modal');
+        }
+
+        function handleNewUserSubmit(e) {
+            e.preventDefault();
+            
+            const expDateVal = document.getElementById('new-form-lic-exp').value;
+            const status = calculateReferenceStatus(expDateVal);
+
+            const newUser = {
+                name: document.getElementById('new-form-name').value,
+                dni: document.getElementById('new-form-dni').value,
+                email: document.getElementById('new-form-email').value,
+                phone: document.getElementById('new-form-phone').value,
+                address: document.getElementById('new-form-address').value,
+                licenseNum: document.getElementById('new-form-lic-num').value,
+                licenseType: document.getElementById('new-form-lic-type').value,
+                licenseStatus: status,
+                licenseExpiry: expDateVal,
+                history: [
+                    { date: new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }) + " " + new Date().toTimeString().substring(0,5), text: "Usuario creado en el sistema." }
+                ],
+                appointments: []
+            };
+
+            users.unshift(newUser);
+            saveUsers();
+            closeModal('new-user-modal');
+            renderTable();
+            showToast("Usuario registrado correctamente.");
+            e.target.reset();
+        }
+
+        // Simulate CSV Export
+        function simulateExport() {
+            const header=['DNI','Nombre','Correo','Código referencial','Tipo de referencia','Estado','Fecha de revisión'];
+            const rows=users.map(u=>[u.dni,u.name,u.email,u.licenseNum,u.licenseType,calculateReferenceStatus(u.licenseExpiry),u.licenseExpiry]);
+            const csv=[header,...rows].map(row=>row.map(value=>'"'+String(value??'').replaceAll('"','""')+'"').join(',')).join('\n');
+            const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+            const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='usuarios_safedefense.csv'; a.click(); URL.revokeObjectURL(url);
+            showToast("Reporte CSV generado correctamente.");
+        }
+
+        // Event listeners for filters
+        document.getElementById('table-search').addEventListener('input', renderTable);
+        document.getElementById('filter-type').addEventListener('change', renderTable);
+        document.getElementById('filter-status').addEventListener('change', renderTable);
+
+        // Initial Load
+        window.onload = () => {
+            renderTable();
+        };
+    </script>
+<script id="safedefense-modal-controller">
+      document.addEventListener('click', event => {
+        const layer=event.target.closest('[role="dialog"]');
+        if(layer && event.target===layer){
+          closeModal(layer.id);
+        }
+      });
+      document.addEventListener('keydown', event => {
+        if(event.key==='Escape'){
+          document.querySelectorAll('[role="dialog"]:not(.hidden)').forEach(layer => {
+            closeModal(layer.id);
+          });
+        }
+      });
+    </script>
+<script id="safedefense-responsive-controller">
+      (() => {
+        const MOBILE_BREAKPOINT = 768;
+
+        function getNavigationElements() {
+          return {
+            sidebar: document.getElementById('sidebar'),
+            overlay: document.getElementById('sidebar-overlay'),
+            menuButton: document.querySelector('#content-container header button[onclick*="toggleSidebar"]')
+          };
+        }
+
+        function setSidebarOpen(open) {
+          const { sidebar, overlay, menuButton } = getNavigationElements();
+          if (!sidebar || !overlay) return;
+
+          const mobile = window.innerWidth < MOBILE_BREAKPOINT;
+          const shouldOpen = mobile && Boolean(open);
+          sidebar.classList.toggle('-translate-x-full', !shouldOpen && mobile);
+          if (!mobile) sidebar.classList.remove('-translate-x-full');
+          overlay.classList.toggle('hidden', !shouldOpen);
+          document.body.classList.toggle('nav-open', shouldOpen);
+          sidebar.setAttribute('aria-hidden', shouldOpen || !mobile ? 'false' : 'true');
+          if (menuButton) menuButton.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+        }
+
+        window.toggleSidebar = function(forceState) {
+          const { sidebar } = getNavigationElements();
+          if (!sidebar || window.innerWidth >= MOBILE_BREAKPOINT) return;
+          const currentlyOpen = !sidebar.classList.contains('-translate-x-full');
+          setSidebarOpen(typeof forceState === 'boolean' ? forceState : !currentlyOpen);
+        };
+
+        function labelResponsiveTables(root = document) {
+          root.querySelectorAll('table.mobile-card-table').forEach(table => {
+            const labels = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+            table.querySelectorAll('tbody tr').forEach(row => {
+              Array.from(row.children).forEach((cell, index) => {
+                if (cell.tagName === 'TD' && !cell.hasAttribute('colspan')) {
+                  cell.dataset.label = labels[index] || 'Dato';
+                }
+              });
+            });
+          });
+        }
+
+        function observeResponsiveTables() {
+          labelResponsiveTables();
+          document.querySelectorAll('table.mobile-card-table tbody').forEach(tbody => {
+            new MutationObserver(() => labelResponsiveTables()).observe(tbody, { childList: true, subtree: true });
+          });
+        }
+
+        function initializeNavigation() {
+          const { sidebar, overlay, menuButton } = getNavigationElements();
+          if (sidebar) {
+            sidebar.setAttribute('aria-label', 'Navegación principal');
+            sidebar.querySelectorAll('a[href]').forEach(link => {
+              link.addEventListener('click', () => {
+                if (window.innerWidth < MOBILE_BREAKPOINT) setSidebarOpen(false);
+              });
+            });
+          }
+          if (overlay) overlay.setAttribute('aria-label', 'Cerrar menú');
+          if (menuButton) {
+            menuButton.setAttribute('aria-label', 'Abrir menú principal');
+            menuButton.setAttribute('aria-controls', 'sidebar');
+            menuButton.setAttribute('aria-expanded', 'false');
+          }
+          document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') setSidebarOpen(false);
+          });
+          window.addEventListener('resize', () => setSidebarOpen(false), { passive: true });
+          setSidebarOpen(false);
+        }
+
+        function protectSkeletonTransition() {
+          const skeleton = document.getElementById('skeleton-container');
+          const content = document.getElementById('content-container');
+          if (!content) return;
+
+          const syncReadyState = () => {
+            const ready = !content.classList.contains('opacity-0');
+            document.body.classList.toggle('app-ready', ready);
+            if (ready) content.style.visibility = 'visible';
+          };
+          syncReadyState();
+          new MutationObserver(syncReadyState).observe(content, { attributes: true, attributeFilter: ['class'] });
+
+          // Safety fallback: the application cannot remain blocked if a CDN or image is slow.
+          window.setTimeout(() => {
+            if (content.classList.contains('opacity-0')) {
+              if (skeleton) skeleton.classList.add('hidden');
+              content.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+              content.classList.add('opacity-100', 'translate-y-0');
+              syncReadyState();
+            }
+          }, 2600);
+        }
+
+        function initialize() {
+          initializeNavigation();
+          observeResponsiveTables();
+          protectSkeletonTransition();
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initialize, { once: true });
+        } else {
+          initialize();
+        }
+      })();
+    </script>
+</body>
+</html>

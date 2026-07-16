@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es">
+<head>
+
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SafeDefense - Gestión de Citas Psicológicas</title>
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#3B2418",       // Marrón oscuro
+              secondary: "#83501B",     // Marrón medio
+              gold: "#C5A059",          // Dorado
+              cream: "#F5EBE0",         // Crema
+              "cream-dark": "#E6D5C3",    // Crema Oscuro
+              "cream-light": "#FDFBF7",   // Crema Claro
+              dark: "#201B16",          // Texto oscuro
+              error: "#ba1a1a",
+              "error-container": "#ffdad6",
+              "on-error-container": "#93000a",
+              "on-surface-variant": "#51443a"
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              "2xl": "1rem",
+              "3xl": "1.5rem",
+              full: "9999px"
+            },
+            spacing: {
+              "sidebar-width": "280px"
+            }
+          }
+        }
+      }
+    </script>
+<style>
+      body {
+        background: radial-gradient(circle at 50% 50%, #3B2418 0%, #2A1E17 100%);
+        background-attachment: fixed;
+        font-family: 'Hanken Grotesk', sans-serif;
+        color: #201b16;
+        overflow-x: hidden;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.06;
+        pointer-events: none;
+        z-index: -1;
+        background-image: url("https://www.transparenttextures.com/patterns/wood-pattern.png");
+      }
+      .glass-card {
+        background: rgba(255, 252, 250, 0.95);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 1rem; /* rounded-2xl */
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      }
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+      }
+      .sidebar-transition {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      @media (min-width: 768px) {
+        .main-content-offset {
+          margin-left: 280px;
+        }
+      }
+      .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+      .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+      .custom-scrollbar::-webkit-scrollbar-thumb { background: #d1c4bd; border-radius: 10px; }
+      
+      /* Calendar Specifics */
+      .calendar-day.active { border-color: #83501B; background-color: rgba(245, 235, 224, 0.5); }
+      .calendar-day.today { border-color: #3B2418; box-shadow: 0 0 0 1px rgba(59, 36, 24, 0.2); }
+      
+      /* Shimmer Animation CSS */
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+      .shimmer {
+        background: linear-gradient(90deg, #E9E9E9 25%, #F5F5F5 50%, #E9E9E9 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite linear;
+      }
+    
+
+      /* ===== SafeDefense responsive stability layer ===== */
+      html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      img, svg, canvas { max-width: 100%; }
+      button, input, select, textarea { max-width: 100%; }
+      .hidden { display: none !important; }
+
+      /* Critical anti-FOUC rule: the real interface cannot appear under the skeleton. */
+      #content-container.opacity-0 {
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      #content-container:not(.opacity-0) { visibility: visible; }
+      #skeleton-container { position: relative; z-index: 1; }
+
+      body.nav-open { overflow: hidden !important; }
+      #sidebar { will-change: transform; }
+      .mobile-sidebar-close { display: none; }
+      #mobile-bottom-nav { display: none; }
+
+      @media (max-width: 767px) {
+        body { background-attachment: scroll; }
+        #content-container main {
+          padding-top: 5.5rem !important;
+          padding-left: 1rem !important;
+          padding-right: 1rem !important;
+          padding-bottom: 7.25rem !important;
+        }
+        #content-container footer {
+          padding-left: 1rem !important;
+          padding-right: 1rem !important;
+          padding-bottom: 6.75rem !important;
+          text-align: center;
+        }
+        #content-container header {
+          height: 4rem !important;
+          padding-left: .75rem !important;
+          padding-right: .75rem !important;
+        }
+        #content-container header h1 {
+          font-size: 1rem !important;
+          line-height: 1.25rem !important;
+          white-space: nowrap;
+        }
+        #content-container header > div:last-child { gap: .4rem !important; }
+        #content-container header button { min-width: 2.5rem; min-height: 2.5rem; }
+
+        #sidebar {
+          width: min(86vw, 320px) !important;
+          max-width: 320px;
+          padding-top: 1.25rem !important;
+        }
+        .mobile-sidebar-close {
+          display: inline-flex !important;
+          position: absolute;
+          top: 1rem;
+          right: 1rem;
+          width: 2.5rem;
+          height: 2.5rem;
+          align-items: center;
+          justify-content: center;
+          border-radius: .75rem;
+          color: #F5EBE0;
+          background: rgba(255,255,255,.08);
+          z-index: 2;
+        }
+        #sidebar-overlay { cursor: pointer; }
+
+        #mobile-bottom-nav {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 95;
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: .1rem;
+          padding: .5rem .35rem calc(.45rem + env(safe-area-inset-bottom));
+          background: rgba(42, 30, 23, .97);
+          border-top: 1px solid rgba(197, 160, 89, .35);
+          box-shadow: 0 -8px 24px rgba(0, 0, 0, .22);
+          -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(16px);
+        }
+        .mobile-bottom-link {
+          min-width: 0;
+          min-height: 3.3rem;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: .15rem;
+          padding: .35rem .1rem;
+          border-radius: .75rem;
+          color: rgba(245, 235, 224, .7);
+          font-size: .6rem;
+          font-weight: 700;
+          line-height: .8rem;
+          text-align: center;
+          text-decoration: none;
+        }
+        .mobile-bottom-link .material-symbols-outlined { font-size: 1.25rem; }
+        .mobile-bottom-link.is-active {
+          color: #2A1E17;
+          background: #C5A059;
+          box-shadow: 0 4px 12px rgba(0,0,0,.18);
+        }
+
+        /* Real data tables become readable cards instead of forcing horizontal scrolling. */
+        .mobile-table-shell { overflow: visible !important; }
+        table.mobile-card-table,
+        table.mobile-card-table tbody,
+        table.mobile-card-table tr,
+        table.mobile-card-table td { display: block; width: 100%; }
+        table.mobile-card-table thead { display: none; }
+        table.mobile-card-table tbody {
+          padding: .75rem;
+          background: transparent !important;
+        }
+        table.mobile-card-table tbody tr {
+          margin-bottom: .85rem;
+          overflow: hidden;
+          border: 1px solid rgba(59, 36, 24, .14);
+          border-radius: 1rem;
+          background: #fff;
+          box-shadow: 0 5px 14px rgba(42, 30, 23, .08);
+        }
+        table.mobile-card-table tbody tr:last-child { margin-bottom: 0; }
+        table.mobile-card-table tbody td {
+          display: grid;
+          grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+          align-items: center;
+          gap: .75rem;
+          padding: .75rem 1rem !important;
+          border-bottom: 1px solid rgba(59, 36, 24, .09);
+          text-align: left !important;
+          white-space: normal !important;
+          overflow-wrap: anywhere;
+        }
+        table.mobile-card-table tbody td::before {
+          content: attr(data-label);
+          color: #83501B;
+          font-size: .625rem;
+          font-weight: 800;
+          line-height: .85rem;
+          letter-spacing: .05em;
+          text-transform: uppercase;
+        }
+        table.mobile-card-table tbody td:last-child { border-bottom: 0; }
+        table.mobile-card-table tbody td[colspan] {
+          display: block;
+          padding: 1.5rem 1rem !important;
+          text-align: center !important;
+        }
+        table.mobile-card-table tbody td[colspan]::before { display: none; }
+        table.mobile-card-table tbody td > .flex { min-width: 0; }
+        table.mobile-card-table tbody td:last-child > div {
+          justify-content: flex-start !important;
+          flex-wrap: wrap;
+        }
+
+        /* Controls, cards, calendars and dialogs. */
+        .glass-card { max-width: 100%; }
+        #calendarGrid { gap: .3rem !important; }
+        #calendarGrid > div { min-width: 0; }
+        #calendarGrid .h-16 { height: 3.25rem !important; }
+        [id*="modal" i].fixed.inset-0,
+        #modalOverlay.fixed.inset-0 { padding: .75rem !important; }
+        [id*="modal" i].fixed.inset-0 > .glass-card,
+        #modalOverlay.fixed.inset-0 > .glass-card {
+          max-height: calc(100dvh - 1.5rem);
+          overflow-y: auto;
+        }
+        [id*="modal" i] .grid.grid-cols-2,
+        #modalOverlay .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr) !important; }
+        [id*="modal" i] .col-span-2,
+        #modalOverlay .col-span-2 { grid-column: auto !important; }
+        [id*="modal" i] .p-6,
+        #modalOverlay .p-6 { padding: 1rem !important; }
+        [id*="modal" i] .p-8,
+        #modalOverlay .p-8 { padding: 1rem !important; }
+        #toast {
+          bottom: 5.75rem !important;
+          width: calc(100% - 2rem);
+          max-width: 28rem;
+        }
+        #toast > div {
+          width: 100%;
+          justify-content: center;
+          border-radius: 1rem !important;
+          padding-left: 1rem !important;
+          padding-right: 1rem !important;
+          text-align: center;
+        }
+      }
+
+      @media (max-width: 380px) {
+        #content-container header button[title*="Configuración"] { display: none !important; }
+        #content-container header .w-10.h-10 { width: 2.25rem !important; height: 2.25rem !important; }
+        .mobile-bottom-link { font-size: .54rem; }
+        .mobile-bottom-link .material-symbols-outlined { font-size: 1.15rem; }
+        table.mobile-card-table tbody td {
+          grid-template-columns: 1fr;
+          gap: .25rem;
+        }
+      }
+</style>
+</head>
+<body class="flex flex-col min-h-screen text-on-surface">
+<!-- SKELETON LOADING CONTAINER -->
+<div class="w-full min-h-screen flex flex-col" id="skeleton-container">
+<!-- Sidebar Skeleton -->
+<aside class="fixed left-0 top-0 h-full w-[280px] z-50 transform -translate-x-full md:translate-x-0 bg-[#2A1E17] border-r border-[#3B2418]/40 shadow-2xl flex flex-col py-6 px-4 gap-6">
+<div class="px-2 flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl shimmer"></div>
+<div class="flex flex-col gap-1.5 flex-1">
+<div class="h-4 w-24 rounded shimmer"></div>
+<div class="h-2 w-16 rounded shimmer opacity-60"></div>
+</div>
+</div>
+<div class="space-y-3 mt-4">
+<div class="h-10 w-full rounded-xl shimmer"></div>
+<div class="h-10 w-full rounded-xl shimmer"></div>
+<div class="h-10 w-full rounded-xl shimmer"></div>
+<div class="h-10 w-full rounded-xl shimmer"></div>
+<div class="h-10 w-full rounded-xl shimmer"></div>
+</div>
+<div class="mt-auto pt-4 border-t border-white/5">
+<div class="h-10 w-full rounded-xl shimmer"></div>
+</div>
+</aside>
+<!-- Header Skeleton -->
+<header class="fixed top-0 right-0 w-full md:w-[calc(100%-280px)] z-40 bg-[#F5EBE0]/85 backdrop-blur-xl border-b border-[#3B2418]/15 shadow-md flex justify-between items-center px-6 md:px-10 h-20">
+<div class="flex items-center gap-4 flex-1">
+<div class="w-8 h-8 rounded-full shimmer md:hidden"></div>
+<div class="h-6 w-32 rounded shimmer"></div>
+</div>
+<div class="flex items-center gap-6">
+<div class="w-8 h-8 rounded-full shimmer"></div>
+<div class="w-8 h-8 rounded-full shimmer"></div>
+<div class="w-10 h-10 rounded-full shimmer"></div>
+</div>
+</header>
+<!-- Main Content Skeleton -->
+<main class="flex-grow main-content-offset pt-28 pb-12 px-6 md:px-10 space-y-6">
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div class="space-y-2">
+<div class="h-8 w-80 rounded-xl shimmer"></div>
+<div class="h-4 w-96 rounded shimmer"></div>
+</div>
+<div class="h-10 w-44 rounded-xl shimmer"></div>
+</section>
+<!-- Indicators / stats -->
+<section class="grid grid-cols-2 lg:grid-cols-6 gap-4">
+<div class="glass-card p-4 space-y-2">
+<div class="h-3 w-16 rounded shimmer"></div>
+<div class="h-6 w-8 rounded shimmer"></div>
+</div>
+<div class="glass-card p-4 space-y-2">
+<div class="h-3 w-16 rounded shimmer"></div>
+<div class="h-6 w-8 rounded shimmer"></div>
+</div>
+<div class="glass-card p-4 space-y-2">
+<div class="h-3 w-16 rounded shimmer"></div>
+<div class="h-6 w-8 rounded shimmer"></div>
+</div>
+<div class="glass-card p-4 space-y-2">
+<div class="h-3 w-16 rounded shimmer"></div>
+<div class="h-6 w-8 rounded shimmer"></div>
+</div>
+<div class="glass-card p-4 space-y-2">
+<div class="h-3 w-16 rounded shimmer"></div>
+<div class="h-6 w-8 rounded shimmer"></div>
+</div>
+<div class="glass-card p-4 space-y-2">
+<div class="h-3 w-16 rounded shimmer"></div>
+<div class="h-6 w-8 rounded shimmer"></div>
+</div>
+</section>
+<!-- Table of appointments skeleton -->
+<section class="glass-card overflow-hidden shadow-2xl">
+<div class="p-6 bg-[#F5EBE0]/30 border-b border-[#3B2418]/15 flex justify-between items-center">
+<div class="space-y-1.5">
+<div class="h-5 w-48 rounded shimmer"></div>
+<div class="h-3.5 w-60 rounded shimmer"></div>
+</div>
+<div class="flex gap-2">
+<div class="h-8 w-28 rounded-xl shimmer"></div>
+<div class="h-8 w-20 rounded-xl shimmer"></div>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full">
+<tbody class="divide-y divide-[#3B2418]/10 bg-white">
+<tr>
+<td class="px-6 py-4 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-32 rounded shimmer"></div>
+<div class="h-3 w-40 rounded shimmer"></div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-32 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-28 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-8 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+<tr>
+<td class="px-6 py-4 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-32 rounded shimmer"></div>
+<div class="h-3 w-40 rounded shimmer"></div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-32 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-28 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-8 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+<tr>
+<td class="px-6 py-4 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-32 rounded shimmer"></div>
+<div class="h-3 w-40 rounded shimmer"></div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-32 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-28 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-8 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+<tr>
+<td class="px-6 py-4 flex items-center gap-3">
+<div class="w-10 h-10 rounded-full shimmer"></div>
+<div class="space-y-1.5">
+<div class="h-4 w-32 rounded shimmer"></div>
+<div class="h-3 w-40 rounded shimmer"></div>
+</div>
+</td>
+<td class="px-6 py-4"><div class="h-4 w-20 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-32 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-4 w-28 rounded shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-6 w-20 rounded-full shimmer"></div></td>
+<td class="px-6 py-4"><div class="h-8 w-8 rounded-lg shimmer ml-auto"></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Calendar & Actions skeleton -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="lg:col-span-2 glass-card p-6 space-y-4">
+<div class="flex justify-between items-center">
+<div class="h-5 w-48 rounded shimmer"></div>
+<div class="h-8 w-20 rounded-xl shimmer"></div>
+</div>
+<!-- Calendar grid placeholder -->
+<div class="grid grid-cols-7 gap-2">
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-12 rounded-xl bg-gray-100 shimmer"></div>
+</div>
+</div>
+<div class="glass-card p-6 flex flex-col gap-6">
+<div class="h-5 w-40 rounded shimmer"></div>
+<div class="space-y-4 flex-grow">
+<div class="h-20 w-full rounded-xl bg-gray-100 shimmer"></div>
+<div class="h-20 w-full rounded-xl bg-gray-100 shimmer"></div>
+</div>
+<div class="h-10 w-full rounded-xl bg-gray-100 shimmer"></div>
+</div>
+</section>
+</main>
+<!-- Footer Skeleton -->
+<footer class="main-content-offset mt-auto bg-black/40 py-6 px-6 md:px-10 flex justify-between items-center">
+<div class="h-4 w-64 rounded shimmer"></div>
+<div class="h-4 w-32 rounded shimmer"></div>
+</footer>
+</div>
+<!-- REAL CONTENT CONTAINER -->
+<div class="w-full min-h-screen flex flex-col opacity-0 translate-y-2 transition-all duration-300 pointer-events-none" id="content-container">
+<!-- NavigationDrawer / Sidebar -->
+<aside class="fixed left-0 top-0 h-full w-[280px] z-50 transform -translate-x-full md:translate-x-0 sidebar-transition bg-[#2A1E17] border-r border-[#3B2418]/40 shadow-2xl flex flex-col py-6 text-[#F5EBE0]" id="sidebar">
+<button aria-label="Cerrar menú principal" class="mobile-sidebar-close" onclick="toggleSidebar(false)" type="button">
+<span class="material-symbols-outlined">close</span>
+</button>
+<!-- Sidebar Header -->
+<div class="px-6 mb-8 flex flex-col items-start gap-1">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-[#C5A059] rounded-xl flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-[#3B2418] font-bold">shield</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-lg font-bold text-[#F5EBE0] tracking-tight leading-tight">SafeDefense</span>
+<span class="text-[9px] uppercase tracking-[0.2em] text-[#C5A059] font-bold">Panel Admin</span>
+</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex-1 space-y-1.5 overflow-y-auto px-4">
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="dashboard.html" id="nav-dashboard">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-medium text-sm">Dashboard</span>
+</a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="usuarios.html" id="nav-usuarios">
+<span class="material-symbols-outlined">group</span>
+<span class="font-medium text-sm">Usuarios</span>
+</a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="catalogo-regulado.html" id="nav-catalogo-regulado">
+<span class="material-symbols-outlined">inventory_2</span>
+<span class="font-medium text-sm">Catálogo regulado</span>
+</a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl bg-[#C5A059] text-[#3B2418] font-bold shadow-lg" href="citas.html" id="nav-citas">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-medium text-sm">Citas</span>
+</a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="recordatorios.html" id="nav-recordatorios">
+<span class="material-symbols-outlined">alarm</span>
+<span class="font-medium text-sm">Recordatorios</span>
+</a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="perfil.html" id="nav-perfil">
+<span class="material-symbols-outlined">person</span>
+<span class="font-medium text-sm">Perfil</span>
+</a>
+</nav>
+
+
+</aside>
+<!-- Overlay for mobile sidebar -->
+<div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 hidden" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+<!-- TopAppBar / Header -->
+<header class="fixed top-0 right-0 w-full md:w-[calc(100%-280px)] z-40 bg-[#F5EBE0]/85 backdrop-blur-xl border-b border-[#3B2418]/15 shadow-md flex justify-between items-center px-6 md:px-10 h-20 text-[#3B2418]">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-[#3B2418] p-2 hover:bg-[#3B2418]/5 rounded-full transition-all focus:outline-none" onclick="toggleSidebar()">
+<span class="material-symbols-outlined text-2xl">menu</span>
+</button>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#83501B] text-2xl font-bold">shield</span>
+<h1 class="font-headline-lg text-lg md:text-xl font-bold text-[#3B2418] tracking-tight">SafeDefense</h1>
+</div>
+</div>
+<div class="flex items-center gap-3 md:gap-6">
+<!-- Notifications/Reminders Bell -->
+<button class="relative p-2 rounded-full hover:bg-[#3B2418]/5 transition-all text-[#83501B] active:scale-90" onclick="window.location.href='recordatorios.html'" title="Ver Recordatorios">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-[#ba1a1a] rounded-full"></span>
+</button>
+<!-- Settings Icon -->
+<button class="p-2 rounded-full hover:bg-[#3B2418]/5 transition-all text-[#83501B] active:scale-90" onclick="window.location.href='perfil.html'" title="Configuración de Perfil">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<!-- Admin Profile Info -->
+<div class="flex items-center gap-3 pl-4 border-l border-[#3B2418]/15">
+<div class="text-right hidden sm:block">
+<p class="text-sm font-bold text-[#3B2418] leading-none">Juan Pérez</p>
+<p class="text-[10px] uppercase font-bold text-[#83501B] mt-1 font-semibold">Administrador</p>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-[#C5A059] cursor-pointer overflow-hidden transition-all hover:scale-105" onclick="window.location.href='perfil.html'">
+<img alt="Juan Pérez avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEoXvTP65uQ9R-7cS1w03VV31zSlxUA2c8D5NXZU6aRzh5wrz2YeT2XS9QEzLKYXFUiGIOC1slucfe2I5MU7B30Sty4alwStCnNtpTI3KJ4hDvhheCHkScaQ4jTidH7DhHh4XwqVNWJzzmBVjWUgSVFvg9G37ld2w8rbozcY6OuBK6pVb95jqLx5hWtUlxjkFXHvLHUitubJk83GtsbrqeUl4TO0cx-y4l_icbKCrsqgVayYMJ77d9h56OZSrEyM5CUgTq6Ns_oA"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-grow main-content-offset pt-28 pb-12 px-6 md:px-10 space-y-6">
+<!-- Page Title -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h1 class="text-2xl lg:text-3xl font-extrabold text-white drop-shadow-md">Gestión de Citas Psicológicas</h1>
+<p class="text-[#F5EBE0] opacity-90 mt-1">Supervisa y programa las citas de evaluación psicológica para los usuarios registrados.</p>
+</div>
+<div>
+<button class="bg-[#83501B] hover:bg-[#3B2418] text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md transition-all flex items-center justify-center gap-2 active:scale-95" onclick="createNewAppointment()">
+<span class="material-symbols-outlined text-sm font-bold">add_circle</span> Programar Nueva Cita
+                    </button>
+</div>
+</section>
+<!-- Institutional Disclaimer Banner -->
+<div class="glass-card p-5 border-l-4 border-[#C5A059] bg-[#F5EBE0]/80">
+<div class="flex gap-4 items-start">
+<span class="material-symbols-outlined text-[#83501B] mt-0.5 font-bold">info</span>
+<div>
+<p class="text-xs font-bold text-[#3B2418] uppercase tracking-wider mb-1">Aviso Institucional de Evaluación Psicológica</p>
+<p class="text-xs text-[#51443a] leading-relaxed">
+                            Las citas registran atenciones de orientación o evaluación. SafeDefense no determina aptitud legal, no aprueba licencias y no sustituye el dictamen de profesionales ni autoridades competentes.
+                        </p>
+</div>
+</div>
+</div>
+<!-- Quick Stats -->
+<section class="grid grid-cols-2 lg:grid-cols-6 gap-4" id="statsContainer">
+<!-- Dynamically updated via JS -->
+</section>
+<!-- Appointment Master List -->
+<section class="glass-card overflow-hidden shadow-2xl">
+<div class="p-6 border-b border-[#3B2418]/15 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#F5EBE0]/30">
+<div>
+<h2 class="text-lg font-bold text-[#3B2418] flex items-center gap-2">
+<span class="material-symbols-outlined text-[#83501B]">list_alt</span>
+                            Listado de Citas Psicológicas
+                        </h2>
+<p class="text-xs text-[#51443a] mt-1" id="tableFilterInfo">Mostrando todas las gestiones en curso</p>
+</div>
+<div class="flex gap-2 flex-wrap">
+<select class="bg-white border border-[#3B2418]/20 rounded-lg px-4 py-2 text-xs font-bold focus:ring-[#83501B] text-[#3B2418]" id="filterStatus">
+<option value="all">Todos los estados</option>
+<option value="pendiente">Pendiente</option>
+<option value="confirmada">Confirmada</option>
+<option value="evaluacion">En Evaluación</option>
+<option value="finalizada">Finalizada</option>
+<option value="cancelada">Cancelada</option>
+</select>
+<button class="flex items-center gap-2 bg-[#83501B] hover:bg-[#3B2418] text-white px-4 py-2 rounded-lg text-xs font-bold transition-all active:scale-95 shadow-sm" onclick="resetView()">
+<span class="material-symbols-outlined text-sm font-bold">restart_alt</span> Ver Todo
+                        </button>
+</div>
+</div>
+<div class="overflow-x-auto mobile-table-shell">
+<table class="w-full text-left mobile-card-table">
+<thead class="bg-[#F5EBE0] border-b border-[#3B2418]/15">
+<tr class="text-[#3B2418]">
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider">Titular / ID</th>
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider">Fecha / Hora</th>
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider">Centro autorizado / sede</th>
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider">Especialista</th>
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider">Estado</th>
+<th class="px-6 py-4 font-bold text-xs uppercase tracking-wider text-right">Acciones</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[#3B2418]/10 bg-white" id="appointmentTableBody">
+<!-- Rows injected by JS -->
+</tbody>
+</table>
+</div>
+</section>
+<!-- Calendar & Reminders -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="lg:col-span-2 glass-card p-6">
+<div class="flex justify-between items-center mb-6">
+<h3 class="text-sm font-bold text-[#3B2418] uppercase tracking-wider" id="calendarMonthTitle">Calendario de Gestión</h3>
+<div class="flex gap-2">
+<button class="p-2 rounded-full hover:bg-[#3B2418]/5 text-[#3B2418] transition-colors" onclick="changeMonth(-1)"><span class="material-symbols-outlined">chevron_left</span></button>
+<button class="p-2 rounded-full hover:bg-[#3B2418]/5 text-[#3B2418] transition-colors" onclick="changeMonth(1)"><span class="material-symbols-outlined">chevron_right</span></button>
+</div>
+</div>
+<div class="grid grid-cols-7 gap-2" id="calendarGrid">
+<!-- Days injected by JS -->
+</div>
+</div>
+<div class="glass-card p-6 flex flex-col gap-6 border-l-4 border-[#83501B]">
+<h3 class="text-sm font-bold text-[#3B2418] uppercase tracking-wider">Recordatorios de Citas</h3>
+<div class="space-y-4 flex-1" id="remindersContainer">
+<!-- Reminders injected by JS -->
+</div>
+<button class="w-full flex items-center justify-center gap-2 bg-[#83501B] hover:bg-[#3B2418] text-white py-3 rounded-xl font-bold transition-all shadow-md active:scale-95 text-xs" onclick="simulateNotification('Solicitud de informe enviada al sistema central')">
+<span class="material-symbols-outlined text-sm font-bold">send</span> Solicitar Informe de Aptitud
+                    </button>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="main-content-offset mt-auto bg-black/40 border-t border-white/5 py-6 px-6 md:px-10 text-white/70">
+<div class="flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
+<span>© 2026 SafeDefense. Plataforma institucional de orientación y gestión informativa.</span>
+<div class="flex gap-6 font-semibold">
+<a class="text-[#C5A059] hover:underline" href="#">v2.4.0 Stable</a>
+<a class="hover:text-white transition-colors" href="#">Soporte Técnico</a>
+<a class="hover:text-white transition-colors" href="#">Privacidad</a>
+</div>
+</div>
+</footer>
+<!-- Navegación fija para móviles -->
+<nav aria-label="Navegación móvil" id="mobile-bottom-nav">
+<a class="mobile-bottom-link" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span><span>Dashboard</span></a>
+<a class="mobile-bottom-link" href="usuarios.html"><span class="material-symbols-outlined">group</span><span>Usuarios</span></a>
+<a aria-current="page" class="mobile-bottom-link is-active" href="citas.html"><span class="material-symbols-outlined">calendar_today</span><span>Citas</span></a>
+<a class="mobile-bottom-link" href="recordatorios.html"><span class="material-symbols-outlined">notifications</span><span>Recordatorios</span></a>
+<a class="mobile-bottom-link" href="catalogo-regulado.html"><span class="material-symbols-outlined">inventory_2</span><span>Catálogo</span></a>
+</nav>
+</div>
+<!-- MODAL: EDITAR / PROGRAMAR CITA -->
+<div aria-hidden="true" aria-modal="true" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4" id="modalOverlay" role="dialog">
+<div class="glass-card w-full max-w-xl overflow-hidden shadow-2xl scale-95 transition-all duration-300" id="modalBox">
+<div class="p-6 border-b border-[#3B2418]/15 flex justify-between items-center bg-[#F5EBE0]/55">
+<h3 class="text-lg font-bold text-[#3B2418]" id="modalTitle">Editar Cita</h3>
+<button class="p-2 hover:bg-[#3B2418]/5 rounded-full transition-colors" onclick="closeModal()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-6 space-y-4 text-sm text-[#51443a]" id="modalContent">
+<!-- Form injected by JS -->
+</div>
+<div class="p-6 border-t border-[#3B2418]/15 bg-[#F5EBE0]/20 flex justify-end gap-3">
+<button class="px-6 py-2.5 text-[#3B2418] hover:bg-[#3B2418]/5 rounded-xl font-bold" onclick="closeModal()">Cancelar</button>
+<button class="px-8 py-2.5 bg-[#83501B] hover:bg-[#3B2418] text-white rounded-xl font-bold active:scale-95 transition-all shadow-md" id="modalSaveBtn">Guardar Cambios</button>
+</div>
+</div>
+</div>
+
+
+<!-- Toast System -->
+<div class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] hidden" id="toast">
+<div class="bg-[#3B2418] text-[#FDFBF7] px-8 py-4 rounded-full shadow-2xl flex items-center gap-3 border border-[#C5A059] animate-bounce-short">
+<span class="material-symbols-outlined text-[#C5A059]">check_circle</span>
+<span class="font-bold text-sm" id="toastMsg">Cambio sincronizado con éxito</span>
+</div>
+</div>
+<script>
+        // Simulate load transition
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const skeleton = document.getElementById('skeleton-container');
+                const content = document.getElementById('content-container');
+                if (skeleton && content) {
+                    skeleton.classList.add('transition-opacity', 'duration-300', 'opacity-0');
+                    setTimeout(() => {
+                        skeleton.classList.add('hidden');
+                        content.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+                        content.classList.add('transition-all', 'duration-300', 'opacity-100', 'translate-y-0');
+                    }, 300);
+                }
+            }, 700);
+        });
+
+        const APPOINTMENTS_STORAGE_KEY='safedefense_appointments_v2';
+        const seedAppointments=[
+            { id: 1, name: 'Lucía Fernández', dni: '70482913', license: 'Evaluación psicológica', date: '2026-07-18', time: '09:30', status: 'confirmada', professional: 'Psic. Ana Torres', center: 'Centro de evaluación Talara', img: '' },
+            { id: 2, name: 'Carlos Mendoza', dni: '72841596', license: 'Orientación documentaria', date: '2026-07-20', time: '10:15', status: 'evaluacion', professional: 'Psic. Luis Ramírez', center: 'Sede institucional Talara', img: '' },
+            { id: 3, name: 'Sofía Garrido', dni: '71623845', license: 'Revisión de requisitos', date: '2026-07-22', time: '11:00', status: 'pendiente', professional: 'Psic. Ana Torres', center: 'Centro de evaluación Talara', img: '' },
+            { id: 4, name: 'Mario López', dni: '73512840', license: 'Evaluación psicológica', date: '2026-07-14', time: '08:45', status: 'finalizada', professional: 'Psic. Luis Ramírez', center: 'Sede institucional Talara', img: '' },
+            { id: 5, name: 'Ana Ortiz', dni: '70883412', license: 'Orientación documentaria', date: '2026-07-24', time: '12:30', status: 'cancelada', professional: 'Sin asignar', center: 'Centro de evaluación Talara', img: '' }
+        ];
+        function loadAppointments(){try{const saved=JSON.parse(localStorage.getItem(APPOINTMENTS_STORAGE_KEY));return Array.isArray(saved)&&saved.length?saved:structuredClone(seedAppointments)}catch(error){return structuredClone(seedAppointments)}}
+        function persistAppointments(){localStorage.setItem(APPOINTMENTS_STORAGE_KEY,JSON.stringify(AppState.appointments));}
+        function escapeHtml(value=''){return String(value).replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[char]));}
+
+        // 1. SHARED STATE CONTROLLER
+        const AppState = {
+            appointments: loadAppointments(),
+            filters: {
+                status: 'all',
+                date: null,
+                search: ''
+            },
+            viewDate: new Date(2026, 6, 1),
+            
+            updateAppointment(id, newData) {
+                const index = this.appointments.findIndex(a => a.id === id);
+                if(index !== -1) {
+                    this.appointments[index] = { ...this.appointments[index], ...newData };
+                    persistAppointments();
+                    this.renderAll();
+                    showToast(`Cita de ${this.appointments[index].name} actualizada`);
+                }
+            },
+
+            addAppointment(data) {
+                this.appointments.unshift(data);
+                persistAppointments();
+                this.renderAll();
+                showToast("Nueva cita psicológica programada");
+            },
+
+            renderAll() {
+                renderTable();
+                renderCalendar();
+                renderStats();
+                renderReminders();
+            }
+        };
+
+        const statusConfig = {
+            pendiente: { class: 'bg-yellow-100 text-yellow-800 border-yellow-200', icon: 'schedule', label: 'PENDIENTE' },
+            confirmada: { class: 'bg-blue-100 text-blue-800 border-blue-200', icon: 'check_circle', label: 'CONFIRMADA' },
+            evaluacion: { class: 'bg-purple-100 text-purple-800 border-purple-200', icon: 'psychology', label: 'EVALUACIÓN' },
+            finalizada: { class: 'bg-green-100 text-green-800 border-green-200', icon: 'task_alt', label: 'FINALIZADA' },
+            cancelada: { class: 'bg-red-100 text-red-800 border-red-200', icon: 'cancel', label: 'CANCELADA' }
+        };
+
+        // 2. DYNAMIC CALENDAR LOGIC
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const monthTitle = document.getElementById('calendarMonthTitle');
+            const year = AppState.viewDate.getFullYear();
+            const month = AppState.viewDate.getMonth();
+            
+            const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            monthTitle.innerText = `Calendario: ${monthNames[month]} ${year}`;
+            
+            grid.innerHTML = '';
+            ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'text-center text-xs font-bold text-[#51443a] py-2';
+                el.innerText = d;
+                grid.appendChild(el);
+            });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const offset = firstDay === 0 ? 6 : firstDay - 1;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < offset; i++) grid.appendChild(document.createElement('div'));
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const appsOnDay = AppState.appointments.filter(a => a.date === dateStr);
+                const isSelected = AppState.filters.date === dateStr;
+                const now=new Date();
+                const isToday=d===now.getDate() && month===now.getMonth() && year===now.getFullYear();
+
+                const dayEl = document.createElement('div');
+                dayEl.className = `h-16 bg-white border border-[#3B2418]/15 rounded-xl p-1.5 relative cursor-pointer transition-all hover:border-[#83501B] flex flex-col justify-between ${isSelected ? 'calendar-day active' : ''} ${isToday ? 'calendar-day today' : ''}`;
+                dayEl.innerHTML = `
+                    <span class="text-xs font-bold ${isSelected ? 'text-[#83501B]' : 'text-primary'}">${d}</span>
+                    ${appsOnDay.length > 0 ? `
+                        <div class="flex flex-wrap gap-1 justify-center mb-1">
+                            ${appsOnDay.slice(0,3).map(a => `<div class="w-1.5 h-1.5 rounded-full bg-[#83501B]"></div>`).join('')}
+                        </div>
+                    ` : ''}
+                `;
+                dayEl.onclick = () => {
+                    AppState.filters.date = isSelected ? null : dateStr;
+                    AppState.renderAll();
+                    if(!isSelected) showToast(`Filtrando citas para el día ${d}`);
+                };
+                grid.appendChild(dayEl);
+            }
+        }
+
+        // 3. REACTIVE TABLE LOGIC
+        function renderTable() {
+            const body = document.getElementById('appointmentTableBody');
+            const search = AppState.filters.search.toLowerCase();
+            
+            const filtered = AppState.appointments.filter(a => {
+                const matchesStatus = AppState.filters.status === 'all' || a.status === AppState.filters.status;
+                const matchesDate = !AppState.filters.date || a.date === AppState.filters.date;
+                const matchesSearch = a.name.toLowerCase().includes(search) || a.dni.toLowerCase().includes(search);
+                return matchesStatus && matchesDate && matchesSearch;
+            });
+
+            document.getElementById('tableFilterInfo').innerText = AppState.filters.date 
+                ? `Mostrando citas para el ${AppState.filters.date}` 
+                : `Mostrando todas las gestiones (${filtered.length})`;
+
+            body.innerHTML = filtered.length ? filtered.map(a => `
+                <tr class="hover:bg-[#F5EBE0] transition-colors group">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <img src="${a.img || 'https://ui-avatars.com/api/?name='+encodeURIComponent(a.name)+'&background=3B2418&color=fff'}" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm">
+                            <div class="flex flex-col">
+                                <span class="text-sm font-bold text-[#3B2418]">${escapeHtml(a.name)}</span>
+                                <span class="text-[10px] text-[#51443a] font-bold uppercase tracking-tight">${escapeHtml(a.dni)} | ${escapeHtml(a.license)}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-col text-xs text-[#51443a]">
+                            <span class="font-bold">${escapeHtml(a.date)}</span>
+                            <span class="font-bold text-[#83501B]">${escapeHtml(a.time)}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-[#51443a] text-xs font-semibold">${escapeHtml(a.center)}</td>
+                    <td class="px-6 py-4 text-[#51443a] text-xs font-semibold">${escapeHtml(a.professional)}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold border ${statusConfig[a.status].class} flex items-center gap-1 w-fit">
+                            <span class="material-symbols-outlined text-sm font-bold">${statusConfig[a.status].icon}</span>
+                            ${statusConfig[a.status].label}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end gap-1">
+                            <button onclick="editAppointment(${a.id})" class="p-2 hover:bg-[#83501B]/10 text-[#83501B] rounded-lg transition-all" title="Editar">
+                                <span class="material-symbols-outlined text-lg">edit</span>
+                            </button>
+                            <button onclick="quickConfirm(${a.id})" class="p-2 hover:bg-[#83501B]/10 text-blue-600 rounded-lg transition-all" title="Confirmar">
+                                <span class="material-symbols-outlined text-lg">check_circle</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('') : `<tr><td colspan="6" class="px-6 py-12 text-center text-[#51443a] italic bg-white">No se encontraron citas para los criterios seleccionados</td></tr>`;
+        }
+
+        // 4. COHERENT DATA HELPERS
+        function renderStats() {
+            const stats = {
+                total: AppState.appointments.length,
+                pendiente: AppState.appointments.filter(a => a.status === 'pendiente').length,
+                confirmada: AppState.appointments.filter(a => a.status === 'confirmada').length,
+                evaluacion: AppState.appointments.filter(a => a.status === 'evaluacion').length,
+                finalizada: AppState.appointments.filter(a => a.status === 'finalizada').length,
+                cancelada: AppState.appointments.filter(a => a.status === 'cancelada').length
+            };
+
+            const container = document.getElementById('statsContainer');
+            const items = [
+                { label: 'Citas hoy', val: String(AppState.appointments.filter(a=>a.date===new Date().toISOString().slice(0,10)).length).padStart(2,'0'), border: 'border-[#83501B]' },
+                { label: 'Pendientes', val: String(stats.pendiente).padStart(2,'0'), border: 'border-yellow-500' },
+                { label: 'Confirmadas', val: String(stats.confirmada).padStart(2,'0'), border: 'border-blue-500' },
+                { label: 'En Evaluación', val: String(stats.evaluacion).padStart(2,'0'), border: 'border-purple-500' },
+                { label: 'Finalizadas', val: String(stats.finalizada).padStart(2,'0'), border: 'border-green-500' },
+                { label: 'Canceladas', val: String(stats.cancelada).padStart(2,'0'), border: 'border-red-500' }
+            ];
+
+            container.innerHTML = items.map(i => `
+                <div class="glass-card p-4 flex flex-col justify-between border-l-4 ${i.border}">
+                    <p class="text-[10px] uppercase font-bold text-[#51443a] tracking-wider leading-none">${i.label}</p>
+                    <h3 class="text-2xl font-extrabold text-[#3B2418] leading-none mt-2">${i.val}</h3>
+                </div>
+            `).join('');
+        }
+
+        function renderReminders() {
+            const rems = AppState.appointments.filter(a => a.status === 'pendiente').slice(0, 2);
+            const container = document.getElementById('remindersContainer');
+            container.innerHTML = rems.map(r => `
+                <div class="p-4 bg-yellow-50/80 border border-yellow-200 rounded-xl flex items-center justify-between group hover:bg-yellow-100 transition-all">
+                    <div>
+                        <p class="text-xs font-bold text-yellow-800">Cita por Confirmar</p>
+                        <p class="text-xs text-yellow-700 font-bold mt-1">${escapeHtml(r.name)}</p>
+                        <p class="text-[10px] text-yellow-600">${escapeHtml(r.date)} • ${escapeHtml(r.time)}</p>
+                    </div>
+                    <button onclick="quickConfirm(${r.id})" class="p-2 bg-[#83501B] hover:bg-[#3B2418] text-white rounded-lg transition-all scale-90 group-hover:scale-100">
+                        <span class="material-symbols-outlined text-sm font-bold">check</span>
+                    </button>
+                </div>
+            `).join('') || '<p class="text-center text-xs italic text-[#51443a] opacity-75">Sin recordatorios urgentes</p>';
+        }
+
+        // 5. INTERACTION LOGIC
+        function editAppointment(id) {
+            const a = AppState.appointments.find(ap => ap.id === id);
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            const saveBtn = document.getElementById('modalSaveBtn');
+            const title = document.getElementById('modalTitle');
+
+            title.innerText = "Editar Cita Psicológica";
+            content.innerHTML = `
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2 flex items-center gap-4 mb-4">
+                        <img src="${a.img || 'https://ui-avatars.com/api/?name='+encodeURIComponent(a.name)+'&background=3B2418&color=fff'}" class="w-12 h-12 rounded-full object-cover border-2 border-white shadow-md">
+                        <div>
+                            <h4 class="text-sm font-bold text-[#3B2418]">${escapeHtml(a.name)}</h4>
+                            <p class="text-[10px] text-[#51443a]">${escapeHtml(a.dni)} | ${escapeHtml(a.license)}</p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">Fecha de Cita</label>
+                        <input type="date" id="editDate" value="${escapeHtml(a.date)}" class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-2.5 text-xs text-[#3B2418]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-1">Hora</label>
+                        <input type="time" id="editTime" value="${escapeHtml(a.time)}" class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-2.5 text-xs text-[#3B2418]">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold uppercase mb-1">Estado de Gestión</label>
+                        <select id="editStatus" class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-2.5 text-xs text-[#3B2418]">
+                            ${Object.keys(statusConfig).map(s => `<option value="${s}" ${a.status === s ? 'selected' : ''}>${statusConfig[s].label}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+            `;
+
+            saveBtn.onclick = () => {
+                AppState.updateAppointment(id, {
+                    date: document.getElementById('editDate').value,
+                    time: document.getElementById('editTime').value,
+                    status: document.getElementById('editStatus').value
+                });
+                closeModal();
+            };
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            overlay.setAttribute('aria-hidden','false');
+        }
+
+        function createNewAppointment() {
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            const saveBtn = document.getElementById('modalSaveBtn');
+            const title = document.getElementById('modalTitle');
+
+            title.innerText = "Programar Nueva Cita Psicológica";
+            content.innerHTML = `
+                <div class="grid grid-cols-2 gap-4 text-xs">
+                    <div class="col-span-2">
+                        <label class="block font-bold uppercase mb-1">Nombre Completo del Titular</label>
+                        <input type="text" id="newName" placeholder="Ej. Roberto Ruiz" class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-2.5 text-xs text-[#3B2418]" required>
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase mb-1">DNI</label>
+                        <input type="text" id="newDni" placeholder="Ej. 74859621" class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-2.5 text-xs text-[#3B2418]" required>
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase mb-1">Tipo de gestión</label>
+                        <input type="text" id="newLicense" placeholder="Ej. Evaluación psicológica" class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-2.5 text-xs text-[#3B2418]" required>
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase mb-1">Fecha</label>
+                        <input type="date" id="newDate" class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-2.5 text-xs text-[#3B2418]" required>
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase mb-1">Hora</label>
+                        <input type="time" id="newTime" class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-2.5 text-xs text-[#3B2418]" required>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block font-bold uppercase mb-1">Especialista Asignado</label>
+                        <input type="text" id="newProfessional" placeholder="Ej. Psic. Ana Torres" class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-2.5 text-xs text-[#3B2418]" required>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block font-bold uppercase mb-1">Centro de Evaluación</label>
+                        <input type="text" id="newCenter" placeholder="Ej. Centro de evaluación Talara" class="w-full bg-white border border-[#3B2418]/20 rounded-xl p-2.5 text-xs text-[#3B2418]" required>
+                    </div>
+                </div>
+            `;
+
+            saveBtn.onclick = () => {
+                const name = document.getElementById('newName').value;
+                const dni = document.getElementById('newDni').value;
+                const license = document.getElementById('newLicense').value;
+                const date = document.getElementById('newDate').value;
+                const time = document.getElementById('newTime').value;
+                const professional = document.getElementById('newProfessional').value;
+                const center = document.getElementById('newCenter').value;
+
+                if (name && dni && license && date && time) {
+                    AppState.addAppointment({
+                        id: Date.now(),
+                        name,
+                        dni,
+                        license,
+                        date,
+                        time,
+                        status: 'pendiente',
+                        professional,
+                        center,
+                        img: ''
+                    });
+                    closeModal();
+                } else {
+                    alert('Por favor complete los campos obligatorios.');
+                }
+            };
+
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            overlay.setAttribute('aria-hidden','false');
+        }
+
+        function quickConfirm(id) {
+            AppState.updateAppointment(id, { status: 'confirmada' });
+        }
+
+        function resetView() {
+            AppState.filters = { status: 'all', date: null, search: '' };
+            document.getElementById('filterStatus').value = 'all';
+            AppState.renderAll();
+            showToast("Filtros limpiados: mostrando todas las citas");
+        }
+
+        function changeMonth(dir) {
+            AppState.viewDate.setMonth(AppState.viewDate.getMonth() + dir);
+            renderCalendar();
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('modalOverlay').classList.remove('flex');
+            document.getElementById('modalOverlay').setAttribute('aria-hidden','true');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMsg');
+            msgEl.innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function simulateNotification(msg) {
+            showToast(msg);
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            if (isOpen) {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            } else {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+// Global listeners
+        document.getElementById('filterStatus').onchange = (e) => {
+            AppState.filters.status = e.target.value;
+            AppState.renderAll();
+        };
+
+        // Initial load
+        window.onload = () => AppState.renderAll();
+    </script>
+<script id="safedefense-citas-modal-controller">
+      document.addEventListener('click',event=>{const modal=document.getElementById('modalOverlay');if(modal && event.target===modal)closeModal();});
+      document.addEventListener('keydown',event=>{if(event.key==='Escape'){const modal=document.getElementById('modalOverlay');if(modal&&!modal.classList.contains('hidden'))closeModal();}});
+    </script>
+<script id="safedefense-responsive-controller">
+      (() => {
+        const MOBILE_BREAKPOINT = 768;
+
+        function getNavigationElements() {
+          return {
+            sidebar: document.getElementById('sidebar'),
+            overlay: document.getElementById('sidebar-overlay'),
+            menuButton: document.querySelector('#content-container header button[onclick*="toggleSidebar"]')
+          };
+        }
+
+        function setSidebarOpen(open) {
+          const { sidebar, overlay, menuButton } = getNavigationElements();
+          if (!sidebar || !overlay) return;
+
+          const mobile = window.innerWidth < MOBILE_BREAKPOINT;
+          const shouldOpen = mobile && Boolean(open);
+          sidebar.classList.toggle('-translate-x-full', !shouldOpen && mobile);
+          if (!mobile) sidebar.classList.remove('-translate-x-full');
+          overlay.classList.toggle('hidden', !shouldOpen);
+          document.body.classList.toggle('nav-open', shouldOpen);
+          sidebar.setAttribute('aria-hidden', shouldOpen || !mobile ? 'false' : 'true');
+          if (menuButton) menuButton.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+        }
+
+        window.toggleSidebar = function(forceState) {
+          const { sidebar } = getNavigationElements();
+          if (!sidebar || window.innerWidth >= MOBILE_BREAKPOINT) return;
+          const currentlyOpen = !sidebar.classList.contains('-translate-x-full');
+          setSidebarOpen(typeof forceState === 'boolean' ? forceState : !currentlyOpen);
+        };
+
+        function labelResponsiveTables(root = document) {
+          root.querySelectorAll('table.mobile-card-table').forEach(table => {
+            const labels = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
+            table.querySelectorAll('tbody tr').forEach(row => {
+              Array.from(row.children).forEach((cell, index) => {
+                if (cell.tagName === 'TD' && !cell.hasAttribute('colspan')) {
+                  cell.dataset.label = labels[index] || 'Dato';
+                }
+              });
+            });
+          });
+        }
+
+        function observeResponsiveTables() {
+          labelResponsiveTables();
+          document.querySelectorAll('table.mobile-card-table tbody').forEach(tbody => {
+            new MutationObserver(() => labelResponsiveTables()).observe(tbody, { childList: true, subtree: true });
+          });
+        }
+
+        function initializeNavigation() {
+          const { sidebar, overlay, menuButton } = getNavigationElements();
+          if (sidebar) {
+            sidebar.setAttribute('aria-label', 'Navegación principal');
+            sidebar.querySelectorAll('a[href]').forEach(link => {
+              link.addEventListener('click', () => {
+                if (window.innerWidth < MOBILE_BREAKPOINT) setSidebarOpen(false);
+              });
+            });
+          }
+          if (overlay) overlay.setAttribute('aria-label', 'Cerrar menú');
+          if (menuButton) {
+            menuButton.setAttribute('aria-label', 'Abrir menú principal');
+            menuButton.setAttribute('aria-controls', 'sidebar');
+            menuButton.setAttribute('aria-expanded', 'false');
+          }
+          document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') setSidebarOpen(false);
+          });
+          window.addEventListener('resize', () => setSidebarOpen(false), { passive: true });
+          setSidebarOpen(false);
+        }
+
+        function protectSkeletonTransition() {
+          const skeleton = document.getElementById('skeleton-container');
+          const content = document.getElementById('content-container');
+          if (!content) return;
+
+          const syncReadyState = () => {
+            const ready = !content.classList.contains('opacity-0');
+            document.body.classList.toggle('app-ready', ready);
+            if (ready) content.style.visibility = 'visible';
+          };
+          syncReadyState();
+          new MutationObserver(syncReadyState).observe(content, { attributes: true, attributeFilter: ['class'] });
+
+          // Safety fallback: the application cannot remain blocked if a CDN or image is slow.
+          window.setTimeout(() => {
+            if (content.classList.contains('opacity-0')) {
+              if (skeleton) skeleton.classList.add('hidden');
+              content.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+              content.classList.add('opacity-100', 'translate-y-0');
+              syncReadyState();
+            }
+          }, 2600);
+        }
+
+        function initialize() {
+          initializeNavigation();
+          observeResponsiveTables();
+          protectSkeletonTransition();
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initialize, { once: true });
+        } else {
+          initialize();
+        }
+      })();
+    </script>
+</body>
+</html>

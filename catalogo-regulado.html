@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es">
+<head>
+
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SafeDefense - Gestión del Catálogo Regulado</title>
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#3B2418",       // Marrón oscuro
+              secondary: "#83501B",     // Marrón medio
+              gold: "#C5A059",          // Dorado
+              cream: "#F5EBE0",         // Crema
+              "cream-dark": "#E6D5C3",    // Crema Oscuro
+              "cream-light": "#FDFBF7",   // Crema Claro
+              dark: "#201B16",          // Texto oscuro
+              error: "#ba1a1a",
+              "error-container": "#ffdad6",
+              "on-error-container": "#93000a",
+              "on-surface-variant": "#51443a"
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              "2xl": "1rem",
+              "3xl": "1.5rem",
+              full: "9999px"
+            },
+            spacing: {
+              "sidebar-width": "280px"
+            }
+          }
+        }
+      }
+    </script>
+<style>
+      body {
+        background: radial-gradient(circle at 50% 50%, #3B2418 0%, #2A1E17 100%);
+        background-attachment: fixed;
+        font-family: 'Hanken Grotesk', sans-serif;
+        color: #201b16;
+        overflow-x: hidden;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.06;
+        pointer-events: none;
+        z-index: -1;
+        background-image: url("https://www.transparenttextures.com/patterns/wood-pattern.png");
+      }
+      .glass-card {
+        background: rgba(255, 252, 250, 0.95);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 1rem; /* rounded-2xl */
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      }
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+      }
+      .sidebar-transition {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      @media (min-width: 768px) {
+        .main-content-offset {
+          margin-left: 280px;
+        }
+      }
+      .modal-enter {
+        animation: modalFadeIn 0.3s ease-out;
+      }
+      @keyframes modalFadeIn {
+        from { opacity: 0; transform: translateY(20px) scale(0.95); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      
+      /* Shimmer Animation CSS */
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+      .shimmer {
+        background: linear-gradient(90deg, #E9E9E9 25%, #F5F5F5 50%, #E9E9E9 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite linear;
+      }
+    
+
+      /* ===== SafeDefense responsive stability layer ===== */
+      html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      img, svg, canvas { max-width: 100%; }
+      button, input, select, textarea { max-width: 100%; }
+      .hidden { display: none !important; }
+
+      /* Critical anti-FOUC rule: the real interface cannot appear under the skeleton. */
+      #content-container.opacity-0 {
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      #content-container:not(.opacity-0) { visibility: visible; }
+      #skeleton-container { position: relative; z-index: 1; }
+
+      body.nav-open { overflow: hidden !important; }
+      #sidebar { will-change: transform; }
+      .mobile-sidebar-close { display: none; }
+      #mobile-bottom-nav { display: none; }
+
+      @media (max-width: 767px) {
+        body { background-attachment: scroll; }
+        #content-container main {
+          padding-top: 5.5rem !important;
+          padding-left: 1rem !important;
+          padding-right: 1rem !important;
+          padding-bottom: 7.25rem !important;
+        }
+        #content-container footer {
+          padding-left: 1rem !important;
+          padding-right: 1rem !important;
+          padding-bottom: 6.75rem !important;
+          text-align: center;
+        }
+        #content-container header {
+          height: 4rem !important;
+          padding-left: .75rem !important;
+          padding-right: .75rem !important;
+        }
+        #content-container header h1 {
+          font-size: 1rem !important;
+          line-height: 1.25rem !important;
+          white-space: nowrap;
+        }
+        #content-container header > div:last-child { gap: .4rem !important; }
+        #content-container header button { min-width: 2.5rem; min-height: 2.5rem; }
+
+        #sidebar {
+          width: min(86vw, 320px) !important;
+          max-width: 320px;
+          padding-top: 1.25rem !important;
+        }
+        .mobile-sidebar-close {
+          display: inline-flex !important;
+          position: absolute;
+          top: 1rem;
+          right: 1rem;
+          width: 2.5rem;
+          height: 2.5rem;
+          align-items: center;
+          justify-content: center;
+          border-radius: .75rem;
+          color: #F5EBE0;
+          background: rgba(255,255,255,.08);
+          z-index: 2;
+        }
+        #sidebar-overlay { cursor: pointer; }
+
+        #mobile-bottom-nav {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 95;
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: .1rem;
+          padding: .5rem .35rem calc(.45rem + env(safe-area-inset-bottom));
+          background: rgba(42, 30, 23, .97);
+          border-top: 1px solid rgba(197, 160, 89, .35);
+          box-shadow: 0 -8px 24px rgba(0, 0, 0, .22);
+          -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(16px);
+        }
+        .mobile-bottom-link {
+          min-width: 0;
+          min-height: 3.3rem;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: .15rem;
+          padding: .35rem .1rem;
+          border-radius: .75rem;
+          color: rgba(245, 235, 224, .7);
+          font-size: .6rem;
+          font-weight: 700;
+          line-height: .8rem;
+          text-align: center;
+          text-decoration: none;
+        }
+        .mobile-bottom-link .material-symbols-outlined { font-size: 1.25rem; }
+        .mobile-bottom-link.is-active {
+          color: #2A1E17;
+          background: #C5A059;
+          box-shadow: 0 4px 12px rgba(0,0,0,.18);
+        }
+
+        /* Real data tables become readable cards instead of forcing horizontal scrolling. */
+        .mobile-table-shell { overflow: visible !important; }
+        table.mobile-card-table,
+        table.mobile-card-table tbody,
+        table.mobile-card-table tr,
+        table.mobile-card-table td { display: block; width: 100%; }
+        table.mobile-card-table thead { display: none; }
+        table.mobile-card-table tbody {
+          padding: .75rem;
+          background: transparent !important;
+        }
+        table.mobile-card-table tbody tr {
+          margin-bottom: .85rem;
+          overflow: hidden;
+          border: 1px solid rgba(59, 36, 24, .14);
+          border-radius: 1rem;
+          background: #fff;
+          box-shadow: 0 5px 14px rgba(42, 30, 23, .08);
+        }
+        table.mobile-card-table tbody tr:last-child { margin-bottom: 0; }
+        table.mobile-card-table tbody td {
+          display: grid;
+          grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+          align-items: center;
+          gap: .75rem;
+          padding: .75rem 1rem !important;
+          border-bottom: 1px solid rgba(59, 36, 24, .09);
+          text-align: left !important;
+          white-space: normal !important;
+          overflow-wrap: anywhere;
+        }
+        table.mobile-card-table tbody td::before {
+          content: attr(data-label);
+          color: #83501B;
+          font-size: .625rem;
+          font-weight: 800;
+          line-height: .85rem;
+          letter-spacing: .05em;
+          text-transform: uppercase;
+        }
+        table.mobile-card-table tbody td:last-child { border-bottom: 0; }
+        table.mobile-card-table tbody td[colspan] {
+          display: block;
+          padding: 1.5rem 1rem !important;
+          text-align: center !important;
+        }
+        table.mobile-card-table tbody td[colspan]::before { display: none; }
+        table.mobile-card-table tbody td > .flex { min-width: 0; }
+        table.mobile-card-table tbody td:last-child > div {
+          justify-content: flex-start !important;
+          flex-wrap: wrap;
+        }
+
+        /* Controls, cards, calendars and dialogs. */
+        .glass-card { max-width: 100%; }
+        #calendarGrid { gap: .3rem !important; }
+        #calendarGrid > div { min-width: 0; }
+        #calendarGrid .h-16 { height: 3.25rem !important; }
+        [id*="modal" i].fixed.inset-0,
+        #modalOverlay.fixed.inset-0 { padding: .75rem !important; }
+        [id*="modal" i].fixed.inset-0 > .glass-card,
+        #modalOverlay.fixed.inset-0 > .glass-card {
+          max-height: calc(100dvh - 1.5rem);
+          overflow-y: auto;
+        }
+        [id*="modal" i] .grid.grid-cols-2,
+        #modalOverlay .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr) !important; }
+        [id*="modal" i] .col-span-2,
+        #modalOverlay .col-span-2 { grid-column: auto !important; }
+        [id*="modal" i] .p-6,
+        #modalOverlay .p-6 { padding: 1rem !important; }
+        [id*="modal" i] .p-8,
+        #modalOverlay .p-8 { padding: 1rem !important; }
+        #toast {
+          bottom: 5.75rem !important;
+          width: calc(100% - 2rem);
+          max-width: 28rem;
+        }
+        #toast > div {
+          width: 100%;
+          justify-content: center;
+          border-radius: 1rem !important;
+          padding-left: 1rem !important;
+          padding-right: 1rem !important;
+          text-align: center;
+        }
+      }
+
+      @media (max-width: 380px) {
+        #content-container header button[title*="Configuración"] { display: none !important; }
+        #content-container header .w-10.h-10 { width: 2.25rem !important; height: 2.25rem !important; }
+        .mobile-bottom-link { font-size: .54rem; }
+        .mobile-bottom-link .material-symbols-outlined { font-size: 1.15rem; }
+        table.mobile-card-table tbody td {
+          grid-template-columns: 1fr;
+          gap: .25rem;
+        }
+      }
+
+      /* ===== Regulated catalog module ===== */
+      .status-badge { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .65rem; border-radius: 9999px; font-size: .68rem; line-height: 1rem; font-weight: 800; }
+      .status-published { background: #dff7e8; color: #176b3a; }
+      .status-review { background: #fff1cc; color: #8a5a00; }
+      .status-draft { background: #e9edf4; color: #4b5563; }
+      .status-disabled { background: #ffdad6; color: #93000a; }
+      .legal-field { width: 100%; border: 1px solid rgba(59,36,24,.18); border-radius: .8rem; background: rgba(255,255,255,.9); padding: .7rem .85rem; font-size: .875rem; color: #3B2418; outline: none; transition: .2s; }
+      .legal-field:focus { border-color: #83501B; box-shadow: 0 0 0 3px rgba(131,80,27,.12); }
+      .legal-label { display: block; margin-bottom: .4rem; font-size: .72rem; line-height: 1rem; font-weight: 800; color: #51443a; text-transform: uppercase; letter-spacing: .04em; }
+      .list-entry { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .5rem; align-items: start; }
+      .action-icon { width: 2.35rem; height: 2.35rem; display: inline-flex; align-items: center; justify-content: center; border-radius: .7rem; transition: .2s; }
+      .action-icon:hover { transform: translateY(-1px); }
+      .soft-divider { border-color: rgba(59,36,24,.1); }
+      @media (max-width: 767px) {
+        #legal-toolbar { align-items: stretch !important; }
+        #legal-toolbar > * { width: 100%; }
+        #legal-toolbar .toolbar-actions { display: grid !important; grid-template-columns: 1fr; width: 100%; }
+        .list-entry { grid-template-columns: 1fr; }
+        .list-entry button { justify-self: end; }
+        #form-modal-panel, #preview-modal-panel, #detail-modal-panel { max-height: calc(100dvh - 1.5rem); }
+      }
+
+      .catalog-thumb { width: 3rem; height: 3rem; flex: 0 0 auto; overflow: hidden; border-radius: .85rem; background: linear-gradient(145deg, rgba(131,80,27,.12), rgba(197,160,89,.18)); color: #83501B; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(59,36,24,.08); }
+      .catalog-thumb img { width: 100%; height: 100%; object-fit: cover; }
+      .protected-box { border: 1px solid rgba(131,80,27,.18); background: rgba(245,235,224,.62); border-radius: 1rem; padding: 1rem; }
+      .protected-row { display: flex; align-items: flex-start; gap: .65rem; padding: .65rem .75rem; border-radius: .75rem; background: rgba(255,255,255,.72); border: 1px solid rgba(59,36,24,.08); }
+      .field-help { display: block; margin-top: .35rem; color: #6b5b50; font-size: .72rem; line-height: 1.05rem; }
+      .catalog-field-readonly { background: #f3eee9 !important; color: #6b5b50 !important; cursor: not-allowed; }
+      .catalog-preview-image { min-height: 12rem; border-radius: 1rem; overflow: hidden; background: linear-gradient(145deg, #F5EBE0, #E6D5C3); display: flex; align-items: center; justify-content: center; color: #83501B; border: 1px solid rgba(59,36,24,.1); }
+      .catalog-preview-image img { width: 100%; height: 100%; min-height: 12rem; max-height: 18rem; object-fit: cover; }
+      .catalog-action-menu { display: flex; justify-content: flex-end; gap: .35rem; flex-wrap: wrap; }
+      #form-modal-panel, #preview-modal-panel, #detail-modal-panel {
+        max-height: calc(100dvh - 3rem);
+        overscroll-behavior: contain;
+      }
+      .modal-close-button {
+        position: relative;
+        z-index: 30;
+        flex: 0 0 auto;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      @media (max-width: 767px) {
+        #catalog-toolbar { align-items: stretch !important; }
+        #catalog-toolbar > * { width: 100%; }
+        #catalog-toolbar .toolbar-actions { display: grid !important; grid-template-columns: 1fr; width: 100%; }
+        .catalog-action-menu { justify-content: flex-start; }
+      }
+
+</style>
+</head>
+<body class="flex flex-col min-h-screen">
+<div class="w-full min-h-screen flex flex-col" id="skeleton-container">
+<aside class="fixed left-0 top-0 h-full w-[280px] z-50 transform -translate-x-full md:translate-x-0 bg-[#2A1E17] border-r border-[#3B2418]/40 shadow-2xl flex flex-col py-6 px-4 gap-6">
+<div class="px-2 flex items-center gap-3"><div class="w-10 h-10 rounded-xl shimmer"></div><div class="flex flex-col gap-1.5 flex-1"><div class="h-4 w-24 rounded shimmer"></div><div class="h-2 w-16 rounded shimmer opacity-60"></div></div></div>
+<div class="space-y-3 mt-4"><div class="h-10 w-full rounded-xl shimmer"></div><div class="h-10 w-full rounded-xl shimmer"></div><div class="h-10 w-full rounded-xl shimmer"></div><div class="h-10 w-full rounded-xl shimmer"></div><div class="h-10 w-full rounded-xl shimmer"></div><div class="h-10 w-full rounded-xl shimmer"></div></div>
+<div class="mt-auto pt-4 border-t border-white/5"><div class="h-10 w-full rounded-xl shimmer"></div></div>
+</aside>
+<header class="fixed top-0 right-0 w-full md:w-[calc(100%-280px)] z-40 bg-[#F5EBE0]/85 backdrop-blur-xl border-b border-[#3B2418]/15 shadow-md flex justify-between items-center px-6 md:px-10 h-20">
+<div class="flex items-center gap-4 flex-1"><div class="w-8 h-8 rounded-full shimmer md:hidden"></div><div class="h-6 w-36 rounded shimmer"></div></div>
+<div class="flex items-center gap-6"><div class="w-8 h-8 rounded-full shimmer"></div><div class="w-8 h-8 rounded-full shimmer"></div><div class="w-10 h-10 rounded-full shimmer"></div></div>
+</header>
+<main class="flex-grow main-content-offset pt-28 pb-12 px-6 md:px-10 space-y-6">
+<div class="space-y-3"><div class="h-3 w-44 rounded shimmer"></div><div class="h-8 w-80 max-w-full rounded shimmer"></div><div class="h-4 w-[34rem] max-w-full rounded shimmer"></div></div>
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+<div class="glass-card p-5 space-y-4"><div class="h-11 w-11 rounded-xl shimmer"></div><div class="h-4 w-28 rounded shimmer"></div><div class="h-8 w-16 rounded shimmer"></div></div>
+<div class="glass-card p-5 space-y-4"><div class="h-11 w-11 rounded-xl shimmer"></div><div class="h-4 w-28 rounded shimmer"></div><div class="h-8 w-16 rounded shimmer"></div></div>
+<div class="glass-card p-5 space-y-4"><div class="h-11 w-11 rounded-xl shimmer"></div><div class="h-4 w-28 rounded shimmer"></div><div class="h-8 w-16 rounded shimmer"></div></div>
+<div class="glass-card p-5 space-y-4"><div class="h-11 w-11 rounded-xl shimmer"></div><div class="h-4 w-28 rounded shimmer"></div><div class="h-8 w-24 rounded shimmer"></div></div>
+</section>
+<section class="glass-card p-5 space-y-5"><div class="flex flex-col md:flex-row gap-3"><div class="h-11 flex-1 rounded-xl shimmer"></div><div class="h-11 w-40 rounded-xl shimmer"></div><div class="h-11 w-44 rounded-xl shimmer"></div></div><div class="space-y-3"><div class="h-12 w-full rounded-xl shimmer"></div><div class="h-16 w-full rounded-xl shimmer"></div><div class="h-16 w-full rounded-xl shimmer"></div><div class="h-16 w-full rounded-xl shimmer"></div></div></section>
+</main>
+<footer class="main-content-offset mt-auto bg-black/40 py-6 px-6 md:px-10"><div class="h-4 w-64 max-w-full rounded shimmer"></div></footer>
+</div>
+<div class="w-full min-h-screen flex flex-col opacity-0 translate-y-2 transition-all duration-300 pointer-events-none" id="content-container">
+<aside class="fixed left-0 top-0 h-full w-[280px] z-50 transform -translate-x-full md:translate-x-0 sidebar-transition bg-[#2A1E17] border-r border-[#3B2418]/40 shadow-2xl flex flex-col py-6 text-[#F5EBE0]" id="sidebar">
+<button aria-label="Cerrar menú principal" class="mobile-sidebar-close" onclick="toggleSidebar(false)" type="button"><span class="material-symbols-outlined">close</span></button>
+<div class="px-6 mb-8 flex flex-col items-start gap-1"><div class="flex items-center gap-3"><div class="w-10 h-10 bg-[#C5A059] rounded-xl flex items-center justify-center shadow-inner"><span class="material-symbols-outlined text-[#3B2418] font-bold">shield</span></div><div class="flex flex-col"><span class="text-lg font-bold text-[#F5EBE0] tracking-tight leading-tight">SafeDefense</span><span class="text-[9px] uppercase tracking-[0.2em] text-[#C5A059] font-bold">Panel Admin</span></div></div></div>
+<nav class="flex-1 space-y-1.5 overflow-y-auto px-4">
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="dashboard.html" id="nav-dashboard"><span class="material-symbols-outlined">dashboard</span><span class="font-medium text-sm">Dashboard</span></a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="usuarios.html" id="nav-usuarios"><span class="material-symbols-outlined">group</span><span class="font-medium text-sm">Usuarios</span></a>
+<a aria-current="page" class="flex items-center gap-x-3 px-4 py-3 rounded-xl bg-[#C5A059] text-[#3B2418] font-bold shadow-lg" href="catalogo-regulado.html" id="nav-catalogo-regulado"><span class="material-symbols-outlined">inventory_2</span><span class="font-medium text-sm">Catálogo regulado</span></a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="citas.html" id="nav-citas"><span class="material-symbols-outlined">calendar_today</span><span class="font-medium text-sm">Citas</span></a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="recordatorios.html" id="nav-recordatorios"><span class="material-symbols-outlined">alarm</span><span class="font-medium text-sm">Recordatorios</span></a>
+<a class="flex items-center gap-x-3 px-4 py-3 rounded-xl text-[#F5EBE0]/70 hover:bg-[#C5A059]/10 hover:text-[#C5A059] transition-all duration-200" href="perfil.html" id="nav-perfil"><span class="material-symbols-outlined">person</span><span class="font-medium text-sm">Perfil</span></a>
+</nav>
+
+</aside>
+<div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 hidden" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+<header class="fixed top-0 right-0 w-full md:w-[calc(100%-280px)] z-40 bg-[#F5EBE0]/85 backdrop-blur-xl border-b border-[#3B2418]/15 shadow-md flex justify-between items-center px-6 md:px-10 h-20 text-[#3B2418]">
+<div class="flex items-center gap-4"><button class="md:hidden text-[#3B2418] p-2 hover:bg-[#3B2418]/5 rounded-full transition-all focus:outline-none" onclick="toggleSidebar()"><span class="material-symbols-outlined text-2xl">menu</span></button><div class="flex items-center gap-2"><span class="material-symbols-outlined text-[#83501B] text-2xl font-bold">shield</span><h1 class="text-lg md:text-xl font-bold text-[#3B2418] tracking-tight">SafeDefense</h1></div></div>
+<div class="flex items-center gap-3 md:gap-6">
+<button class="relative p-2 rounded-full hover:bg-[#3B2418]/5 transition-all text-[#83501B] active:scale-90" onclick="window.location.href='recordatorios.html'" title="Ver Recordatorios"><span class="material-symbols-outlined">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 bg-[#ba1a1a] rounded-full"></span></button>
+<button class="p-2 rounded-full hover:bg-[#3B2418]/5 transition-all text-[#83501B] active:scale-90" onclick="window.location.href='perfil.html'" title="Configuración de Perfil"><span class="material-symbols-outlined">settings</span></button>
+<div class="flex items-center gap-3 pl-4 border-l border-[#3B2418]/15"><div class="text-right hidden sm:block"><p class="text-sm font-bold text-[#3B2418] leading-none">Juan Pérez</p><p class="text-[10px] uppercase font-bold text-[#83501B] mt-1">Administrador</p></div><div class="w-10 h-10 rounded-full border-2 border-[#C5A059] cursor-pointer overflow-hidden transition-all hover:scale-105" onclick="window.location.href='perfil.html'"><img alt="Juan Pérez avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEoXvTP65uQ9R-7cS1w03VV31zSlxUA2c8D5NXZU6aRzh5wrz2YeT2XS9QEzLKYXFUiGIOC1slucfe2I5MU7B30Sty4alwStCnNtpTI3KJ4hDvhheCHkScaQ4jTidH7DhHh4XwqVNWJzzmBVjWUgSVFvg9G37ld2w8rbozcY6OuBK6pVb95jqLx5hWtUlxjkFXHvLHUitubJk83GtsbrqeUl4TO0cx-y4l_icbKCrsqgVayYMJ77d9h56OZSrEyM5CUgTq6Ns_oA"/></div></div>
+</div>
+</header>
+<main class="flex-grow main-content-offset pt-28 pb-12 px-6 md:px-10 space-y-7">
+<section class="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
+<div><span class="text-xs font-bold text-[#C5A059] tracking-widest uppercase drop-shadow-md">CATÁLOGO INSTITUCIONAL</span><h2 class="text-2xl md:text-3xl font-extrabold text-white drop-shadow-lg mt-1">Gestión del catálogo de armas reguladas</h2><p class="text-sm md:text-base text-[#F5EBE0]/90 max-w-3xl mt-2">Administra fichas informativas, clasificación, imágenes referenciales y publicación. Los requisitos y restricciones legales están protegidos y no pueden eliminarse desde este módulo.</p></div>
+<button class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#C5A059] text-[#2A1E17] font-extrabold shadow-lg hover:bg-[#d2b06b] active:scale-95 transition-all" onclick="openFormModal()"><span class="material-symbols-outlined">add</span>Nueva ficha</button>
+</section>
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+<article class="glass-card p-5 flex items-center gap-4"><div class="w-12 h-12 rounded-xl bg-[#83501B]/10 text-[#83501B] flex items-center justify-center"><span class="material-symbols-outlined">inventory_2</span></div><div><p class="text-xs font-bold text-[#51443a] uppercase tracking-wide">Fichas totales</p><p class="text-3xl font-extrabold text-[#3B2418]" id="kpi-total">0</p></div></article>
+<article class="glass-card p-5 flex items-center gap-4"><div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><span class="material-symbols-outlined">visibility</span></div><div><p class="text-xs font-bold text-[#51443a] uppercase tracking-wide">Publicadas</p><p class="text-3xl font-extrabold text-[#3B2418]" id="kpi-published">0</p></div></article>
+<article class="glass-card p-5 flex items-center gap-4"><div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><span class="material-symbols-outlined">rate_review</span></div><div><p class="text-xs font-bold text-[#51443a] uppercase tracking-wide">En revisión</p><p class="text-3xl font-extrabold text-[#3B2418]" id="kpi-review">0</p></div></article>
+<article class="glass-card p-5 flex items-center gap-4"><div class="w-12 h-12 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center"><span class="material-symbols-outlined">archive</span></div><div><p class="text-xs font-bold text-[#51443a] uppercase tracking-wide">Archivadas</p><p class="text-3xl font-extrabold text-[#3B2418]" id="kpi-archived">0</p></div></article>
+</section>
+<section class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+<article class="glass-card p-5 xl:col-span-2"><div class="flex items-start gap-4"><div class="w-11 h-11 shrink-0 rounded-xl bg-[#83501B]/10 text-[#83501B] flex items-center justify-center"><span class="material-symbols-outlined">lock</span></div><div><h3 class="font-extrabold text-[#3B2418]">Separación entre catálogo y normativa</h3><p class="text-sm text-[#51443a] mt-1">Puedes crear, editar, publicar u archivar fichas del catálogo. No puedes borrar requisitos, documentos obligatorios ni restricciones legales vinculadas.</p><div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-xs"><div class="rounded-xl bg-[#F5EBE0]/70 p-3"><strong class="block text-[#3B2418]">Contenido editable</strong><span class="text-[#51443a]">Nombre, descripción, clasificación e imagen.</span></div><div class="rounded-xl bg-[#F5EBE0]/70 p-3"><strong class="block text-[#3B2418]">Contenido protegido</strong><span class="text-[#51443a]">Requisitos, restricciones y advertencia legal.</span></div><div class="rounded-xl bg-[#F5EBE0]/70 p-3"><strong class="block text-[#3B2418]">Sin enfoque comercial</strong><span class="text-[#51443a]">No precios, stock, carrito ni recomendaciones.</span></div></div></div></div></article>
+<article class="glass-card p-5"><div class="flex items-start gap-4"><div class="w-11 h-11 shrink-0 rounded-xl bg-[#C5A059]/20 text-[#83501B] flex items-center justify-center"><span class="material-symbols-outlined">fact_check</span></div><div><h3 class="font-extrabold text-[#3B2418]">Perfiles legales</h3><p class="text-sm text-[#51443a] mt-1">Cada ficha se vincula a un perfil legal predefinido. El administrador del catálogo puede asociarlo, pero no alterar su contenido.</p><button class="mt-4 text-sm font-extrabold text-[#83501B] inline-flex items-center gap-1 hover:underline" onclick="showProfilesGuide()"><span class="material-symbols-outlined text-lg">open_in_new</span>Ver perfiles protegidos</button></div></div></article>
+</section>
+<section class="glass-card overflow-hidden">
+<div class="p-5 border-b soft-divider flex flex-col lg:flex-row lg:items-center justify-between gap-4" id="catalog-toolbar">
+<div class="relative flex-1 max-w-2xl"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#83501B]">search</span><input class="legal-field pl-11" id="search-input" oninput="renderTable()" placeholder="Buscar por ficha, código, categoría o referencia..." type="search"/></div>
+<div class="toolbar-actions flex items-center gap-3"><select class="legal-field min-w-[155px]" id="status-filter" onchange="renderTable()"><option value="all">Todos los estados</option><option value="published">Publicado</option><option value="review">En revisión</option><option value="draft">Borrador</option><option value="archived">Archivado</option></select><button class="px-4 py-2.5 rounded-xl border border-[#83501B]/20 text-[#83501B] font-bold hover:bg-[#83501B]/5 inline-flex items-center justify-center gap-2" onclick="exportSummary()"><span class="material-symbols-outlined text-xl">download</span>Exportar</button></div>
+</div>
+<div class="mobile-table-shell overflow-x-auto"><table class="mobile-card-table w-full text-left"><thead class="bg-[#F5EBE0]/65"><tr class="text-[11px] uppercase tracking-wider text-[#83501B]"><th class="px-5 py-4">Ficha del catálogo</th><th class="px-5 py-4">Identificación</th><th class="px-5 py-4">Perfil legal</th><th class="px-5 py-4">Estado</th><th class="px-5 py-4">Actualización</th><th class="px-5 py-4 text-right">Acciones</th></tr></thead><tbody class="divide-y divide-[#3B2418]/8 bg-white/80" id="catalog-table-body"></tbody></table></div>
+</section>
+</main>
+<footer class="main-content-offset mt-auto bg-black/40 py-6 px-6 md:px-10 text-center md:text-left"><p class="text-xs text-[#F5EBE0]/50">© 2026 SafeDefense · Catálogo institucional informativo, sin funciones de comercialización.</p></footer>
+<nav aria-label="Navegación móvil" id="mobile-bottom-nav">
+<a class="mobile-bottom-link" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span><span>Dashboard</span></a>
+<a class="mobile-bottom-link" href="usuarios.html"><span class="material-symbols-outlined">group</span><span>Usuarios</span></a>
+<a class="mobile-bottom-link" href="citas.html"><span class="material-symbols-outlined">calendar_today</span><span>Citas</span></a>
+<a class="mobile-bottom-link" href="recordatorios.html"><span class="material-symbols-outlined">notifications</span><span>Recordatorios</span></a>
+<a aria-current="page" class="mobile-bottom-link is-active" href="catalogo-regulado.html"><span class="material-symbols-outlined">inventory_2</span><span>Catálogo</span></a>
+</nav>
+</div>
+<div aria-hidden="true" aria-modal="true" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/65 backdrop-blur-sm p-3 md:p-6" id="form-modal" onclick="if (event.target === this) closeFormModal()" role="dialog">
+<div class="glass-card w-full max-w-5xl overflow-y-auto rounded-3xl shadow-2xl modal-enter" id="form-modal-panel" onclick="event.stopPropagation()">
+<form id="catalog-form" onsubmit="saveEntry(event)">
+<div class="sticky top-0 z-10 bg-[#FFFDFB]/95 backdrop-blur-xl p-5 md:p-6 border-b soft-divider flex justify-between items-center"><div><p class="text-[10px] font-bold text-[#83501B] uppercase tracking-[.18em]">Catálogo regulado</p><h3 class="text-xl font-extrabold text-[#3B2418]" id="form-title">Nueva ficha del catálogo</h3></div><button aria-label="Cerrar edición" class="modal-close-button p-2 rounded-full hover:bg-[#3B2418]/5" id="form-modal-close" onclick="event.preventDefault(); event.stopPropagation(); closeFormModal()" title="Cerrar" type="button"><span class="material-symbols-outlined">close</span></button></div>
+<div class="p-5 md:p-7 space-y-7">
+<input id="entry-id" type="hidden"/>
+<section><h4 class="font-extrabold text-[#3B2418] mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-[#83501B]">inventory_2</span>Datos de la ficha</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<label><span class="legal-label">Nombre de la ficha *</span><input class="legal-field" id="entry-name" maxlength="100" placeholder="Ej. Arma corta de uso civil" required=""/></label>
+<label><span class="legal-label">Código interno *</span><input class="legal-field" id="entry-code" maxlength="24" placeholder="Ej. CAT-AC-001" required=""/></label>
+<label><span class="legal-label">Categoría regulada *</span><select class="legal-field" id="entry-category" required=""><option value="">Seleccionar</option><option>Arma corta de uso civil</option><option>Arma larga de uso civil</option><option>Arma de aire comprimido</option><option>Dispositivo eléctrico regulado</option><option>Otra categoría regulada</option></select></label>
+<label><span class="legal-label">Clasificación institucional *</span><select class="legal-field" id="entry-classification" required=""><option value="">Seleccionar</option><option>Uso civil regulado</option><option>Uso permitido con condiciones</option><option>Dispositivo regulado</option><option>Uso restringido</option></select></label>
+<label class="md:col-span-2"><span class="legal-label">Descripción informativa *</span><textarea class="legal-field min-h-[110px]" id="entry-description" maxlength="520" placeholder="Describe la ficha de forma neutral, sin lenguaje promocional ni recomendación de compra." required=""></textarea></label>
+</div></section>
+<section class="border-t soft-divider pt-6"><h4 class="font-extrabold text-[#3B2418] mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-[#83501B]">badge</span>Identificación registral</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<label><span class="legal-label">Denominación oficial o registral</span><input class="legal-field" id="entry-maker" maxlength="80" placeholder="Opcional"/><span class="field-help">Dato identificativo; no debe presentarse como marca promocionada.</span></label>
+<label><span class="legal-label">Referencia de identificación</span><input class="legal-field" id="entry-reference" maxlength="80" placeholder="Opcional"/></label>
+<label class="md:col-span-2"><span class="legal-label">URL de imagen referencial</span><input class="legal-field" id="entry-image" oninput="updateImagePreview()" placeholder="https://..." type="url"/><span class="field-help">La imagen es opcional y debe usarse con finalidad informativa, no comercial.</span></label>
+<div class="md:col-span-2"><div class="catalog-preview-image" id="image-preview"><div class="text-center px-5"><span class="material-symbols-outlined text-5xl">image</span><p class="text-sm font-bold mt-2">Vista previa de imagen</p><p class="text-xs mt-1 text-[#51443a]">No se ha indicado una imagen.</p></div></div></div>
+</div></section>
+<section class="border-t soft-divider pt-6"><div class="flex items-start justify-between gap-4 mb-4"><div><h4 class="font-extrabold text-[#3B2418] flex items-center gap-2"><span class="material-symbols-outlined text-[#83501B]">lock</span>Perfil legal asociado</h4><p class="text-sm text-[#51443a] mt-1">Selecciona el perfil correspondiente. Sus requisitos y restricciones son de solo lectura.</p></div><span class="status-badge status-review"><span class="material-symbols-outlined text-base">verified_user</span>Protegido</span></div>
+<label><span class="legal-label">Perfil legal *</span><select class="legal-field" id="entry-profile" onchange="renderProtectedProfile()" required=""><option value="">Seleccionar perfil</option><option value="civil-short">Uso civil regulado — arma corta</option><option value="civil-long">Uso civil regulado — arma larga</option><option value="air">Arma de aire comprimido</option><option value="electric">Dispositivo eléctrico regulado</option></select></label>
+<div class="protected-box mt-4" id="protected-profile"><div class="text-center py-5 text-[#51443a]"><span class="material-symbols-outlined text-4xl text-[#83501B]">lock</span><p class="font-bold mt-2">Selecciona un perfil legal</p><p class="text-xs mt-1">Aquí se mostrarán los requisitos y restricciones protegidos.</p></div></div>
+</section>
+<section class="border-t soft-divider pt-6"><h4 class="font-extrabold text-[#3B2418] mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-[#83501B]">publish</span>Publicación del catálogo</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<label><span class="legal-label">Estado *</span><select class="legal-field" id="entry-status" onchange="updateVisibilityControl()" required=""><option value="draft">Borrador</option><option value="review">En revisión</option><option value="published">Publicado</option></select><span class="field-help">El archivado se realiza únicamente desde la acción protegida de la tabla.</span></label>
+<label><span class="legal-label">Responsable de actualización</span><input class="legal-field catalog-field-readonly" id="entry-updated-by" readonly="" value="Juan Pérez"/></label>
+<label class="md:col-span-2 flex items-start gap-3 rounded-xl bg-[#F5EBE0]/70 p-4"><input checked="" class="mt-1 rounded border-[#83501B] text-[#83501B] focus:ring-[#83501B]" id="entry-visible" type="checkbox"/><span><strong class="block text-sm text-[#3B2418]">Visible en la consulta del usuario</strong><small class="text-[#51443a]">Solo se mostrará cuando la ficha esté publicada y este control permanezca activado.</small></span></label>
+</div></section>
+</div>
+<div class="sticky bottom-0 bg-[#FFFDFB]/95 backdrop-blur-xl p-5 md:p-6 border-t soft-divider flex flex-col-reverse sm:flex-row justify-end gap-3"><button class="px-5 py-2.5 rounded-xl border border-[#3B2418]/15 text-[#3B2418] font-bold hover:bg-[#3B2418]/5" onclick="event.preventDefault(); event.stopPropagation(); closeFormModal()" type="button">Cancelar</button><button class="px-5 py-2.5 rounded-xl bg-[#83501B] text-white font-bold hover:bg-[#3B2418] inline-flex items-center justify-center gap-2" type="submit"><span class="material-symbols-outlined text-xl">save</span>Guardar ficha</button></div>
+</form>
+</div>
+</div>
+<div class="fixed inset-0 z-[105] hidden items-center justify-center bg-black/65 backdrop-blur-sm p-3 md:p-6" id="preview-modal"><div class="glass-card w-full max-w-2xl overflow-y-auto rounded-3xl shadow-2xl modal-enter" id="preview-modal-panel"><div class="p-5 md:p-6 border-b soft-divider flex justify-between items-center"><div><p class="text-[10px] font-bold text-[#83501B] uppercase tracking-[.18em]">Vista del usuario</p><h3 class="text-xl font-extrabold text-[#3B2418]">Vista previa de la ficha</h3></div><button class="p-2 rounded-full hover:bg-[#3B2418]/5" onclick="closePreviewModal()"><span class="material-symbols-outlined">close</span></button></div><div class="p-5 md:p-7" id="preview-content"></div></div></div>
+<div class="fixed inset-0 z-[105] hidden items-center justify-center bg-black/65 backdrop-blur-sm p-3 md:p-6" id="detail-modal"><div class="glass-card w-full max-w-3xl overflow-y-auto rounded-3xl shadow-2xl modal-enter" id="detail-modal-panel"><div class="p-5 md:p-6 border-b soft-divider flex justify-between items-center"><div><p class="text-[10px] font-bold text-[#83501B] uppercase tracking-[.18em]">Registro administrativo</p><h3 class="text-xl font-extrabold text-[#3B2418]">Detalle de la ficha</h3></div><button class="p-2 rounded-full hover:bg-[#3B2418]/5" onclick="closeDetailModal()"><span class="material-symbols-outlined">close</span></button></div><div class="p-5 md:p-7" id="detail-content"></div></div></div>
+
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] translate-y-20 opacity-0 pointer-events-none transition-all duration-300" id="toast"><div class="bg-[#2A1E17] text-[#F5EBE0] px-5 py-3 rounded-full shadow-2xl flex items-center gap-2"><span class="material-symbols-outlined text-[#C5A059]" id="toast-icon">check_circle</span><span class="text-sm font-bold" id="toast-message">Cambios guardados</span></div></div>
+<script>
+      const STORAGE_KEY='safedefenseCatalogoReguladoV2';
+      const LEGAL_WARNING='SafeDefense proporciona información referencial. La evaluación, autorización y emisión de licencias corresponden exclusivamente a las entidades oficiales competentes.';
+      const legalProfiles={
+        'civil-short':{name:'Uso civil regulado — arma corta',requirements:['Documento de identidad vigente.','Cumplimiento de la edad mínima establecida.','Evaluaciones y certificados exigidos por la autoridad competente.','Documentación oficial correspondiente al trámite.'],restrictions:['Uso sujeto a licencia y autorización oficial.','La finalidad y categoría deben coincidir con la autorización otorgada.','El transporte y almacenamiento deben cumplir la normativa vigente.'],source:'Perfil legal institucional PL-AC-01',version:'1.0',reviewedAt:'2026-07-15',validation:'Pendiente de validación oficial'},
+        'civil-long':{name:'Uso civil regulado — arma larga',requirements:['Documento de identidad vigente.','Cumplimiento de la edad mínima establecida.','Evaluaciones y certificados exigidos por la autoridad competente.','Sustento de la finalidad declarada cuando corresponda.'],restrictions:['Uso sujeto a licencia y autorización oficial.','La finalidad autorizada limita el uso de la ficha registrada.','El transporte y almacenamiento deben cumplir la normativa vigente.'],source:'Perfil legal institucional PL-AL-01',version:'1.0',reviewedAt:'2026-07-15',validation:'Pendiente de validación oficial'},
+        'air':{name:'Arma de aire comprimido',requirements:['Identificación del solicitante o propietario cuando corresponda.','Cumplimiento de condiciones de uso y registro aplicables.','Documentación técnica o de procedencia cuando sea exigida.'],restrictions:['No debe presentarse como un artículo de libre uso sin condiciones.','Su utilización debe respetar espacios, finalidades y restricciones vigentes.'],source:'Perfil legal institucional PL-AI-01',version:'1.0',reviewedAt:'2026-07-15',validation:'Pendiente de validación oficial'},
+        'electric':{name:'Dispositivo eléctrico regulado',requirements:['Documento de identidad vigente.','Cumplimiento de las condiciones de adquisición y tenencia aplicables.','Registro o autorización cuando la normativa lo exija.'],restrictions:['Uso limitado por la normativa y la finalidad autorizada.','No debe recomendarse como opción de defensa desde la aplicación.'],source:'Perfil legal institucional PL-DE-01',version:'1.0',reviewedAt:'2026-07-15',validation:'Pendiente de validación oficial'}
+      };
+      const seedEntries=[
+        {id:101,name:'Arma corta de uso civil',code:'CAT-AC-001',category:'Arma corta de uso civil',classification:'Uso civil regulado',description:'Ficha institucional de consulta sobre una categoría de arma corta sujeta a licencia, requisitos y restricciones oficiales.',maker:'Denominación registral referencial',reference:'Referencia general',image:'',profile:'civil-short',status:'published',visible:true,updatedAt:'2026-07-15',updatedBy:'Juan Pérez'},
+        {id:102,name:'Arma larga de uso civil',code:'CAT-AL-001',category:'Arma larga de uso civil',classification:'Uso civil regulado',description:'Información referencial para identificar la categoría y consultar el perfil legal asociado antes de iniciar un trámite oficial.',maker:'',reference:'Referencia general',image:'',profile:'civil-long',status:'review',visible:false,updatedAt:'2026-07-14',updatedBy:'Juan Pérez'},
+        {id:103,name:'Arma de aire comprimido',code:'CAT-AI-001',category:'Arma de aire comprimido',classification:'Uso permitido con condiciones',description:'Ficha informativa sobre condiciones generales, restricciones de uso y documentación vinculada a esta categoría regulada.',maker:'',reference:'Categoría general',image:'',profile:'air',status:'published',visible:true,updatedAt:'2026-07-13',updatedBy:'Juan Pérez'},
+        {id:104,name:'Dispositivo eléctrico regulado',code:'CAT-DE-001',category:'Dispositivo eléctrico regulado',classification:'Dispositivo regulado',description:'Contenido institucional orientativo sobre dispositivos eléctricos sujetos a condiciones y restricciones normativas.',maker:'',reference:'Categoría general',image:'',profile:'electric',status:'draft',visible:false,updatedAt:'2026-07-12',updatedBy:'Juan Pérez'}
+      ];
+      let entries=loadEntries();
+
+      function loadEntries(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));return Array.isArray(saved)&&saved.length?saved:structuredClone(seedEntries)}catch(error){return structuredClone(seedEntries)}}
+      function persistEntries(){localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));}
+      function escapeHtml(value=''){return String(value).replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[char]));}
+      function formatDate(value){if(!value)return 'Sin fecha';const date=new Date(value+'T00:00:00');return new Intl.DateTimeFormat('es-PE',{day:'2-digit',month:'short',year:'numeric'}).format(date);}
+      function statusMeta(status){const map={published:['Publicado','status-published','visibility'],review:['En revisión','status-review','rate_review'],draft:['Borrador','status-draft','edit_note'],archived:['Archivado','status-disabled','archive']};return map[status]||map.draft;}
+      function profileName(key){return legalProfiles[key]?.name||'Perfil no asignado';}
+      function imageMarkup(item,large=false){const classes=large?'catalog-preview-image':'catalog-thumb';if(item.image){return `<div class="${classes}"><img src="${escapeHtml(item.image)}" alt="Imagen referencial de ${escapeHtml(item.name)}" onerror="this.parentElement.innerHTML='<span class=\'material-symbols-outlined text-3xl\'>image_not_supported</span>'"></div>`;}return `<div class="${classes}"><span class="material-symbols-outlined ${large?'text-6xl':'text-3xl'}">inventory_2</span></div>`;}
+
+      function renderTable(){
+        const query=document.getElementById('search-input').value.trim().toLowerCase();
+        const filter=document.getElementById('status-filter').value;
+        const filtered=entries.filter(item=>{
+          const text=[item.name,item.code,item.category,item.classification,item.maker,item.reference,profileName(item.profile)].join(' ').toLowerCase();
+          return (!query||text.includes(query))&&(filter==='all'||item.status===filter);
+        });
+        const body=document.getElementById('catalog-table-body');
+        if(!filtered.length){body.innerHTML='<tr><td colspan="6" class="px-5 py-12 text-center text-[#51443a]"><span class="material-symbols-outlined text-5xl text-[#83501B]/50">search_off</span><p class="font-bold mt-2">No se encontraron fichas</p><p class="text-xs mt-1">Ajusta la búsqueda o el filtro seleccionado.</p></td></tr>';}
+        else{body.innerHTML=filtered.map(item=>{
+          const [label,cls,icon]=statusMeta(item.status);
+          return `<tr class="hover:bg-[#F5EBE0]/35 transition-colors">
+            <td class="px-5 py-4"><div class="flex items-center gap-3">${imageMarkup(item)}<div class="min-w-0"><p class="font-extrabold text-[#3B2418]">${escapeHtml(item.name)}</p><p class="text-xs text-[#51443a] truncate max-w-[24rem]">${escapeHtml(item.description)}</p></div></div></td>
+            <td class="px-5 py-4"><p class="text-sm font-bold text-[#3B2418]">${escapeHtml(item.code)}</p><p class="text-xs text-[#51443a] mt-1">${escapeHtml(item.reference||item.category)}</p></td>
+            <td class="px-5 py-4"><div class="flex items-start gap-2"><span class="material-symbols-outlined text-lg text-[#83501B]">lock</span><div><p class="text-sm font-bold text-[#3B2418]">${escapeHtml(profileName(item.profile))}</p><p class="text-[11px] text-[#51443a]">Solo lectura</p></div></div></td>
+            <td class="px-5 py-4"><span class="status-badge ${cls}"><span class="material-symbols-outlined text-base">${icon}</span>${label}</span>${item.visible&&item.status==='published'?'<p class="text-[10px] text-emerald-700 font-bold mt-2">Visible al usuario</p>':'<p class="text-[10px] text-[#6b5b50] font-bold mt-2">No visible</p>'}</td>
+            <td class="px-5 py-4"><p class="text-sm text-[#3B2418]">${formatDate(item.updatedAt)}</p><p class="text-[11px] text-[#51443a] mt-1">${escapeHtml(item.updatedBy||'Administrador')}</p></td>
+            <td class="px-5 py-4"><div class="catalog-action-menu"><button type="button" class="action-icon bg-[#83501B]/8 text-[#83501B] hover:bg-[#83501B]/15" title="Ver detalle" onclick="showDetail(${item.id})"><span class="material-symbols-outlined text-xl">visibility</span></button><button type="button" class="action-icon bg-[#83501B]/8 text-[#83501B] hover:bg-[#83501B]/15" title="Editar ficha" onclick="openFormModal(${item.id})"><span class="material-symbols-outlined text-xl">edit</span></button><button type="button" class="action-icon bg-[#C5A059]/15 text-[#83501B] hover:bg-[#C5A059]/25" title="Vista previa" onclick="showPreview(${item.id})"><span class="material-symbols-outlined text-xl">preview</span></button><button type="button" class="action-icon ${item.status==='archived'?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600'}" title="${item.status==='archived'?'Restaurar ficha':'Archivar ficha'}" onclick="toggleArchive(${item.id})"><span class="material-symbols-outlined text-xl">${item.status==='archived'?'unarchive':'archive'}</span></button></div></td>
+          </tr>`;
+        }).join('');}
+        updateKpis();labelResponsiveTables();
+      }
+      function updateKpis(){document.getElementById('kpi-total').textContent=entries.length;document.getElementById('kpi-published').textContent=entries.filter(x=>x.status==='published').length;document.getElementById('kpi-review').textContent=entries.filter(x=>x.status==='review').length;document.getElementById('kpi-archived').textContent=entries.filter(x=>x.status==='archived').length;}
+
+      function openFormModal(id){
+        document.getElementById('catalog-form').reset();
+        document.getElementById('entry-id').value='';
+        document.getElementById('form-title').textContent='Nueva ficha del catálogo';
+        document.getElementById('entry-visible').checked=false;
+        document.getElementById('entry-status').value='draft';
+        document.getElementById('entry-updated-by').value='Juan Pérez';
+        if(id){const item=entries.find(x=>x.id===id);if(!item)return;document.getElementById('form-title').textContent='Editar ficha del catálogo';document.getElementById('entry-id').value=item.id;document.getElementById('entry-name').value=item.name;document.getElementById('entry-code').value=item.code;document.getElementById('entry-category').value=item.category;document.getElementById('entry-classification').value=item.classification;document.getElementById('entry-description').value=item.description;document.getElementById('entry-maker').value=item.maker||'';document.getElementById('entry-reference').value=item.reference||'';document.getElementById('entry-image').value=item.image||'';document.getElementById('entry-profile').value=item.profile||'';document.getElementById('entry-status').value=item.status==='archived'?'draft':item.status;document.getElementById('entry-visible').checked=Boolean(item.visible)&&item.status==='published';document.getElementById('entry-updated-by').value=item.updatedBy||'Juan Pérez';}
+        updateVisibilityControl();updateImagePreview();renderProtectedProfile();showLayer('form-modal');setTimeout(()=>document.getElementById('entry-name').focus(),100);
+      }
+      function closeFormModal(){
+        const active=document.activeElement;
+        if(active&&typeof active.blur==='function')active.blur();
+        hideLayer('form-modal');
+      }
+      function updateImagePreview(){const url=document.getElementById('entry-image').value.trim();const box=document.getElementById('image-preview');if(!url){box.innerHTML='<div class="text-center px-5"><span class="material-symbols-outlined text-5xl">image</span><p class="text-sm font-bold mt-2">Vista previa de imagen</p><p class="text-xs mt-1 text-[#51443a]">No se ha indicado una imagen.</p></div>';return;}box.innerHTML=`<img src="${escapeHtml(url)}" alt="Vista previa" onerror="this.parentElement.innerHTML='<div class=\'text-center px-5\'><span class=\'material-symbols-outlined text-5xl\'>broken_image</span><p class=\'text-sm font-bold mt-2\'>No se pudo cargar la imagen</p><p class=\'text-xs mt-1 text-[#51443a]\'>Comprueba la URL ingresada.</p></div>'">`;}
+      function updateVisibilityControl(){const status=document.getElementById('entry-status').value;const checkbox=document.getElementById('entry-visible');const enabled=status==='published';checkbox.disabled=!enabled;if(!enabled)checkbox.checked=false;checkbox.closest('label').classList.toggle('opacity-60',!enabled);}
+      function renderProtectedProfile(){const key=document.getElementById('entry-profile').value;const target=document.getElementById('protected-profile');const profile=legalProfiles[key];if(!profile){target.innerHTML='<div class="text-center py-5 text-[#51443a]"><span class="material-symbols-outlined text-4xl text-[#83501B]">lock</span><p class="font-bold mt-2">Selecciona un perfil legal</p><p class="text-xs mt-1">Aquí se mostrarán los requisitos y restricciones protegidos.</p></div>';return;}const rows=(values,icon)=>values.map(value=>`<div class="protected-row"><span class="material-symbols-outlined text-lg text-[#83501B]">${icon}</span><span class="text-sm text-[#51443a]">${escapeHtml(value)}</span></div>`).join('');target.innerHTML=`<div class="flex flex-col md:flex-row md:items-start justify-between gap-3"><div><p class="font-extrabold text-[#3B2418]">${escapeHtml(profile.name)}</p><p class="text-xs text-[#51443a] mt-1">Fuente interna: ${escapeHtml(profile.source)}</p><p class="text-[11px] text-[#51443a] mt-1">Versión ${escapeHtml(profile.version)} · Revisión ${formatDate(profile.reviewedAt)} · ${escapeHtml(profile.validation)}</p></div><span class="status-badge status-published"><span class="material-symbols-outlined text-base">lock</span>Solo lectura</span></div><div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4"><div><p class="legal-label">Requisitos vinculados</p><div class="space-y-2">${rows(profile.requirements,'description')}</div></div><div><p class="legal-label">Restricciones vinculadas</p><div class="space-y-2">${rows(profile.restrictions,'gavel')}</div></div></div><div class="mt-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900"><strong>No editable:</strong> este módulo no permite quitar documentos, requisitos o restricciones. Los cambios normativos corresponden a otro proceso con revisión legal.</div>`;}
+      function saveEntry(event){event.preventDefault();const profile=document.getElementById('entry-profile').value;if(!legalProfiles[profile]){showToast('Selecciona un perfil legal válido','warning');return;}const id=Number(document.getElementById('entry-id').value);const data={id:id||Date.now(),name:document.getElementById('entry-name').value.trim(),code:document.getElementById('entry-code').value.trim().toUpperCase(),category:document.getElementById('entry-category').value,classification:document.getElementById('entry-classification').value,description:document.getElementById('entry-description').value.trim(),maker:document.getElementById('entry-maker').value.trim(),reference:document.getElementById('entry-reference').value.trim(),image:document.getElementById('entry-image').value.trim(),profile,status:document.getElementById('entry-status').value,visible:document.getElementById('entry-visible').checked,updatedAt:new Date().toISOString().slice(0,10),updatedBy:'Juan Pérez'};const duplicate=entries.some(item=>item.code.toLowerCase()===data.code.toLowerCase()&&item.id!==data.id);if(duplicate){showToast('El código interno ya está registrado','warning');return;}if(data.status!=='published')data.visible=false;if(id){entries=entries.map(item=>item.id===id?data:item);showToast('Ficha actualizada correctamente');}else{entries.unshift(data);showToast('Ficha creada correctamente');}persistEntries();closeFormModal();renderTable();}
+      function toggleArchive(id){const item=entries.find(x=>x.id===id);if(!item)return;if(item.status==='archived'){item.status='draft';item.visible=false;item.updatedAt=new Date().toISOString().slice(0,10);persistEntries();renderTable();showToast('Ficha restaurada como borrador','unarchive');return;}if(!confirm('La ficha dejará de mostrarse en el catálogo. Los requisitos y documentos legales vinculados no se eliminarán. ¿Deseas archivarla?'))return;item.status='archived';item.visible=false;item.updatedAt=new Date().toISOString().slice(0,10);persistEntries();renderTable();showToast('Ficha archivada sin eliminar contenido legal','archive');}
+
+      function showPreview(id){const item=entries.find(x=>x.id===id);if(!item)return;const profile=legalProfiles[item.profile];document.getElementById('preview-content').innerHTML=`<div class="rounded-2xl border border-[#3B2418]/12 bg-white p-5 md:p-6 shadow-sm">${imageMarkup(item,true)}<div class="mt-5"><p class="text-[10px] font-bold text-[#83501B] uppercase tracking-[.15em]">Ficha informativa regulada</p><h4 class="text-xl font-extrabold text-[#3B2418] mt-1">${escapeHtml(item.name)}</h4><p class="text-xs font-bold text-[#83501B] mt-1">${escapeHtml(item.classification)}</p><p class="text-sm text-[#51443a] mt-3">${escapeHtml(item.description)}</p></div><div class="mt-5 rounded-xl bg-[#F5EBE0]/70 p-4"><p class="font-bold text-sm text-[#3B2418]">Información legal asociada</p><ul class="text-sm text-[#51443a] mt-2 space-y-1">${(profile?.requirements||[]).slice(0,3).map(req=>`<li class="flex gap-2"><span class="material-symbols-outlined text-base text-[#83501B]">check_circle</span>${escapeHtml(req)}</li>`).join('')}</ul></div><div class="mt-5 flex flex-col sm:flex-row gap-3"><button type="button" disabled class="flex-1 py-2.5 rounded-xl bg-[#83501B]/60 text-white font-bold cursor-not-allowed" title="Elemento mostrado solo como vista previa">Ver información legal</button><button type="button" disabled class="flex-1 py-2.5 rounded-xl border border-[#83501B]/20 text-[#83501B]/60 font-bold cursor-not-allowed" title="Elemento mostrado solo como vista previa">Consultar requisitos</button></div><p class="mt-5 text-[11px] leading-relaxed text-[#51443a] border-t soft-divider pt-4">${escapeHtml(LEGAL_WARNING)}</p></div>`;showLayer('preview-modal');}
+      function closePreviewModal(){hideLayer('preview-modal');}
+      function showDetail(id){const item=entries.find(x=>x.id===id);if(!item)return;const profile=legalProfiles[item.profile];const [label,cls,icon]=statusMeta(item.status);const list=(values,iconName)=>`<div class="space-y-2">${(values||[]).map(value=>`<div class="protected-row"><span class="material-symbols-outlined text-lg text-[#83501B]">${iconName}</span><span class="text-sm text-[#51443a]">${escapeHtml(value)}</span></div>`).join('')}</div>`;document.getElementById('detail-content').innerHTML=`<div class="flex flex-col md:flex-row md:items-start justify-between gap-4"><div class="flex items-start gap-4">${imageMarkup(item)}<div><h4 class="text-xl font-extrabold text-[#3B2418]">${escapeHtml(item.name)}</h4><p class="text-sm text-[#83501B] font-bold mt-1">${escapeHtml(item.code)} · ${escapeHtml(item.classification)}</p></div></div><span class="status-badge ${cls}"><span class="material-symbols-outlined text-base">${icon}</span>${label}</span></div><p class="text-sm text-[#51443a] mt-5">${escapeHtml(item.description)}</p><div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5"><div class="rounded-xl bg-[#F5EBE0]/55 p-4"><p class="legal-label">Categoría</p><p class="text-sm font-bold text-[#3B2418]">${escapeHtml(item.category)}</p></div><div class="rounded-xl bg-[#F5EBE0]/55 p-4"><p class="legal-label">Referencia registral</p><p class="text-sm font-bold text-[#3B2418]">${escapeHtml(item.reference||'No registrada')}</p><p class="text-xs text-[#51443a] mt-1">${escapeHtml(item.maker||'Sin denominación asociada')}</p></div></div><section class="mt-5 protected-box"><div class="flex items-center justify-between gap-3 mb-4"><div><h5 class="font-extrabold text-[#3B2418]">${escapeHtml(profile?.name||'Perfil legal no asignado')}</h5><p class="text-xs text-[#51443a] mt-1">${escapeHtml(profile?.source||'Sin fuente')}</p></div><span class="status-badge status-review"><span class="material-symbols-outlined text-base">lock</span>Protegido</span></div><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><p class="legal-label">Requisitos</p>${list(profile?.requirements,'description')}</div><div><p class="legal-label">Restricciones</p>${list(profile?.restrictions,'gavel')}</div></div></section><section class="mt-5 rounded-xl bg-amber-50 border border-amber-200 p-4"><h5 class="font-extrabold text-amber-900 flex items-center gap-2"><span class="material-symbols-outlined">warning</span>Advertencia legal</h5><p class="text-sm text-amber-900/80 mt-2">${escapeHtml(LEGAL_WARNING)}</p></section><div class="mt-5 flex flex-col sm:flex-row justify-between gap-2 text-xs text-[#51443a]"><span>Actualizado: ${formatDate(item.updatedAt)} por ${escapeHtml(item.updatedBy)}</span><span>Visibilidad: ${item.visible&&item.status==='published'?'Visible al usuario':'No visible'}</span></div>`;showLayer('detail-modal');}
+      function closeDetailModal(){hideLayer('detail-modal');}
+      function showProfilesGuide(){const sections=Object.values(legalProfiles).map(profile=>`<section class="protected-box"><div class="flex items-start justify-between gap-3"><div><h5 class="font-extrabold text-[#3B2418]">${escapeHtml(profile.name)}</h5><p class="text-xs text-[#51443a] mt-1">${escapeHtml(profile.source)}</p></div><span class="status-badge status-published"><span class="material-symbols-outlined text-base">lock</span>Protegido</span></div><p class="text-xs text-[#51443a] mt-3">${profile.requirements.length} requisitos y ${profile.restrictions.length} restricciones vinculadas.</p></section>`).join('');document.getElementById('detail-content').innerHTML=`<h4 class="text-xl font-extrabold text-[#3B2418]">Perfiles legales protegidos</h4><p class="text-sm text-[#51443a] mt-2">Estos perfiles pueden asociarse a una ficha del catálogo, pero no editarse ni eliminarse desde esta interfaz.</p><div class="space-y-3 mt-5">${sections}</div>`;showLayer('detail-modal');}
+      function exportSummary(){const lines=['Código,Nombre,Categoría,Clasificación,Perfil legal,Estado,Visible,Última actualización',...entries.map(x=>`"${x.code.replaceAll('"','""')}","${x.name.replaceAll('"','""')}","${x.category.replaceAll('"','""')}","${x.classification.replaceAll('"','""')}","${profileName(x.profile).replaceAll('"','""')}",${statusMeta(x.status)[0]},${x.visible?'Sí':'No'},${x.updatedAt}`)];const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='catalogo_regulado_safedefense.csv';a.click();URL.revokeObjectURL(url);showToast('Catálogo exportado en CSV','download_done');}
+
+      function showLayer(id){
+        const layer=document.getElementById(id);
+        if(!layer)return;
+        layer.classList.remove('hidden');
+        layer.classList.add('flex');
+        layer.setAttribute('aria-hidden','false');
+        document.body.classList.add('nav-open');
+      }
+      function hideLayer(id){
+        const layer=document.getElementById(id);
+        if(!layer)return;
+        layer.classList.add('hidden');
+        layer.classList.remove('flex');
+        layer.setAttribute('aria-hidden','true');
+        const openLayer=[...document.querySelectorAll('#form-modal,#preview-modal,#detail-modal')].some(item=>!item.classList.contains('hidden'));
+        if(!openLayer)document.body.classList.remove('nav-open');
+      }
+      function showToast(message,icon='check_circle'){const toast=document.getElementById('toast');document.getElementById('toast-message').textContent=message;document.getElementById('toast-icon').textContent=icon;toast.classList.remove('translate-y-20','opacity-0','pointer-events-none');toast.classList.add('translate-y-0','opacity-100');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>{toast.classList.add('translate-y-20','opacity-0','pointer-events-none');toast.classList.remove('translate-y-0','opacity-100')},2800);}
+      
+      function setSidebarOpen(open){const sidebar=document.getElementById('sidebar'),overlay=document.getElementById('sidebar-overlay'),mobile=window.innerWidth<768,shouldOpen=mobile&&Boolean(open);if(!sidebar||!overlay)return;sidebar.classList.toggle('-translate-x-full',!shouldOpen&&mobile);if(!mobile)sidebar.classList.remove('-translate-x-full');overlay.classList.toggle('hidden',!shouldOpen);document.body.classList.toggle('nav-open',shouldOpen);}
+      function toggleSidebar(forceState){const sidebar=document.getElementById('sidebar');if(!sidebar||window.innerWidth>=768)return;const open=!sidebar.classList.contains('-translate-x-full');setSidebarOpen(typeof forceState==='boolean'?forceState:!open);}
+      function labelResponsiveTables(){document.querySelectorAll('table.mobile-card-table').forEach(table=>{const labels=[...table.querySelectorAll('thead th')].map(th=>th.textContent.trim());table.querySelectorAll('tbody tr').forEach(row=>[...row.children].forEach((cell,i)=>{if(cell.tagName==='TD'&&!cell.hasAttribute('colspan'))cell.dataset.label=labels[i]||'Dato'}))});}
+
+      window.addEventListener('DOMContentLoaded',()=>{renderTable();setSidebarOpen(false);document.querySelectorAll('#sidebar a[href]').forEach(link=>link.addEventListener('click',()=>setSidebarOpen(false)));window.addEventListener('resize',()=>setSidebarOpen(false),{passive:true});document.addEventListener('keydown',event=>{if(event.key==='Escape'){['form-modal','preview-modal','detail-modal'].forEach(hideLayer);setSidebarOpen(false)}});setTimeout(()=>{const skeleton=document.getElementById('skeleton-container'),content=document.getElementById('content-container');skeleton.classList.add('opacity-0');setTimeout(()=>skeleton.classList.add('hidden'),280);content.classList.remove('opacity-0','translate-y-2','pointer-events-none');content.classList.add('opacity-100','translate-y-0');},550);});
+    </script>
+</body>
+</html>
